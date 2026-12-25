@@ -42,10 +42,10 @@ _PATTERNS: Final[list[tuple[PiiCategory | None, re.Pattern[str]]]] = [
     (
         PiiCategory.COMPANY,
         re.compile(
-            rf"\b(?:ТОО|АО|ООО|ОАО|ЗАО|ПК|LLP|LLC|JSC|Ltd)\s*[{_QUOTE_OPEN}][^{_QUOTE_CLOSE}\n]{{1,80}}[{_QUOTE_CLOSE}]"
+            rf"\b(?:ЖШС|АҚ|ТОО|АО|ООО|ОАО|ЗАО|ПК|LLP|LLC|JSC|Ltd)\s*[{_QUOTE_OPEN}][^{_QUOTE_CLOSE}\n]{{1,80}}[{_QUOTE_CLOSE}]"
         ),
     ),
-    (PiiCategory.COMPANY, re.compile(r"\bИП\s+[А-ЯЁ][а-яё]+(?:\s+[А-ЯЁ]\.\s?[А-ЯЁ]\.?)?")),
+    (PiiCategory.COMPANY, re.compile(r"\b(?:ЖК|ИП)\s+[А-ЯЁӘҒҚҢӨҰҮҺІ][а-яёәғқңөұүһі]+(?:\s+[А-ЯЁӘҒҚҢӨҰҮҺІ]\.\s?[А-ЯЁӘҒҚҢӨҰҮҺІ]\.?)?")),
 ]
 
 
@@ -53,7 +53,7 @@ def _classify_12_digits(value: str) -> PiiCategory:
     return PiiCategory.BIN if value[4] in "456" else PiiCategory.IIN
 
 
-_LEGAL_FORM = re.compile(r"^(?:ТОО|АО|ООО|ОАО|ЗАО|ПК|ИП|LLP|LLC|JSC|Ltd)\.?\s*", re.IGNORECASE)
+_LEGAL_FORM = re.compile(r"^(?:ЖШС|АҚ|ЖК|ТОО|АО|ООО|ОАО|ЗАО|ПК|ИП|LLP|LLC|JSC|Ltd)\.?\s*", re.IGNORECASE)
 MIN_ALIAS_LEN: Final = 4
 
 

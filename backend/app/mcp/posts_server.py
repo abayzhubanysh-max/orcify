@@ -24,7 +24,7 @@ from app.schemas.smm import PostCopySchema, PostRecord, PostTemplate, RenderedPo
 def build_posts_server(renderer: PostRenderer, store: PostStore) -> MCPServer:
     server = MCPServer(
         name="orcify-awesome-posts",
-        instructions="cosmos / neon / summit үлгілері бойынша 1080×1350 Instagram-посттарының жергілікті рендері.",
+        instructions="Дайын үлгілер бойынша 1080×1350 Instagram-посттарының жергілікті рендері.",
     )
 
     @server.tool(

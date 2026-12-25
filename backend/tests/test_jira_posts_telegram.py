@@ -10,12 +10,14 @@ from pathlib import Path
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
+from PIL import Image, ImageChops
 from pydantic import SecretStr
 
 from app.channels.telegram import TelegramBot
 from app.config import Settings
 from app.core.jira_store import JiraStore
+from app.core.post_canvas import _Fonts
+from app.core.post_designs import DESIGNS, draw_art
 from app.core.post_renderer import HEIGHT, WIDTH, PostRenderer
 from app.main import create_app
 from app.schemas.jira import IssueCreate, IssueStatus, IssueUpdate
@@ -111,6 +113,19 @@ def test_long_texts_are_fitted_not_crashing(settings: Settings) -> None:
     )
     for template in PostTemplate:
         assert Image.open(io.BytesIO(PostRenderer(settings.assets_dir).render(template, long))).size == (WIDTH, HEIGHT)
+
+
+@pytest.mark.parametrize("template", list(DESIGNS))
+def test_drawn_templates_keep_text_inside(settings: Settings, template: PostTemplate) -> None:
+    """Ең ұзын мәтін де суреттің шетіне шықпайды, ал кэштегі фон ластанбайды."""
+    clean = draw_art(template)
+    art = clean.copy()
+    longest = copy(template, kicker="Ш" * 40, headline="Ш" * 48, headline_accent="Кәсіпкерлерге арналған " * 2,
+                   subtitle="Қатысушылар " * 13, cta="Ш" * 40, handle="@" + "w" * 39)
+    DESIGNS[template].text(art, _Fonts(settings.assets_dir / "fonts"), longest, longest.handle)
+    box = ImageChops.difference(clean.convert("RGB"), art.convert("RGB")).getbbox()
+    assert box is not None and box[0] >= 60 and box[1] >= 60 and box[2] <= WIDTH - 60 and box[3] <= HEIGHT - 60
+    assert draw_art(template).tobytes() == clean.tobytes()
 
 
 # --- Telegram-бот ----------------------------------------------------------------------

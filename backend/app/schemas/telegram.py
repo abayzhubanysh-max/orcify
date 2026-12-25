@@ -55,6 +55,10 @@ class TelegramStatus(BaseModel):
     linked_chats: int = 0
     handled_messages: int = 0
     completed_runs: int = 0
+    auto_send: bool = False
+    auto_pending: int = 0
+    auto_sent: int = 0
+    auto_failed: int = 0
     last_error: str | None = None
 
 

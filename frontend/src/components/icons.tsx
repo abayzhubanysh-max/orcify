@@ -125,6 +125,15 @@ export function ChartIcon({ className = "h-5 w-5" }: IconProps) {
   );
 }
 
+export function FlaskIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+      <path d="M8 2.5v5L3.6 15a1.7 1.7 0 0 0 1.5 2.5h9.8a1.7 1.7 0 0 0 1.5-2.5L12 7.5v-5" strokeLinejoin="round" />
+      <path d="M6.5 2.5h7M5.8 12.5h8.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function DocIcon({ className = "h-5 w-5" }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
@@ -155,22 +164,6 @@ export function SearchIcon({ className = "h-4 w-4" }: IconProps) {
     <svg viewBox="0 0 20 20" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
       <circle cx="9" cy="9" r="5.5" />
       <path d="M13.2 13.2L17 17" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function OrcifyMark({ className = "h-8 w-8" }: IconProps) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="orcify-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1d7afc" />
-          <stop offset="1" stopColor="#8f7ee7" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="7" fill="url(#orcify-g)" />
-      <circle cx="16" cy="16" r="7.5" fill="none" stroke="#fff" strokeWidth="2.6" />
-      <path d="M16 8.5v3M16 20.5v3M8.5 16h3M20.5 16h3" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 }

@@ -1,0 +1,906 @@
+.summit {
+  --navy: #081b39;
+  --sky: #174ff4;
+  --mist: #e3ebf5;
+  --copy: #435471;
+  --accent: var(--sky);
+  --text: 8 27 57;
+  --primary: 23 79 244;
+  --title: Nunito, "Segoe UI", sans-serif;
+  position: relative;
+  isolation: isolate;
+  background: #fff;
+  color: var(--navy);
+  color-scheme: light;
+  font:
+    16px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+  overflow: clip;
+}
+.summit * {
+  box-sizing: border-box;
+}
+.summit button,
+.summit a,
+.summit summary,
+.summit select {
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.summit :focus-visible {
+  outline: 3px solid #134ace;
+  outline-offset: 3px;
+}
+.summit-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(805px, 67vw, 1260px);
+  z-index: -1;
+  background: #cfebff;
+  mask-image: linear-gradient(#000 82%, transparent);
+}
+.summit-sky img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.summit-sky:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#e9f6ff69, transparent 57%), radial-gradient(ellipse at 50% 26%, #ebf7ff6e, transparent 59%);
+}
+.summit > header,
+.summit > footer,
+.summit-brand,
+.summit nav,
+.summit-login,
+.summit-cta,
+.summit-cta > *,
+.summit-end a,
+.summit-bar,
+.summit-bar span,
+.summit-tabs button,
+.summit-line,
+.summit-work aside > span,
+.summit-work aside a,
+.summit-plan label,
+.summit-doc label,
+.summit-faq summary {
+  display: flex;
+  align-items: center;
+}
+.summit > header,
+.summit > footer {
+  width: min(89%, 1490px);
+  margin: auto;
+  justify-content: space-between;
+  position: relative;
+  z-index: 3;
+  padding: 26px 0;
+}
+.summit-brand {
+  font: 760 30px var(--title);
+  letter-spacing: -1.7px;
+  gap: 6px;
+}
+.summit-brand img {
+  width: 44px;
+}
+.summit nav {
+  gap: clamp(20px, 3vw, 52px);
+  font-size: 15px;
+  font-weight: 550;
+}
+.summit nav button {
+  padding: 10px 0;
+}
+.summit nav button:hover,
+.summit footer button:hover {
+  color: var(--sky);
+}
+.summit-login {
+  background: #ffffffad;
+  border: 1px solid #ffffffc9;
+  box-shadow: 0 2px 6px #14356c0b;
+  gap: 10px;
+  padding: 11px 19px;
+  border-radius: 28px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.summit-login:hover,
+.summit-cta button:hover {
+  background: white;
+  transform: translateY(-2px);
+}
+.summit-menu {
+  display: none;
+}
+.summit-intro {
+  position: relative;
+  text-align: center;
+  padding: clamp(50px, 5vw, 100px) 15px clamp(55px, 5.5vw, 105px);
+}
+.summit h1,
+.summit h2,
+.summit h3 {
+  font-family: var(--title);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 1.09;
+}
+.summit h1 {
+  font-size: clamp(52px, 5.75vw, 106px);
+  letter-spacing: -0.064em;
+  line-height: 1.065;
+  font-weight: 680;
+}
+.summit h1 em {
+  font-style: normal;
+  color: var(--sky);
+}
+.summit-intro p {
+  font-size: clamp(17px, 1.32vw, 23px);
+  letter-spacing: -0.018em;
+  color: #273f5c;
+  line-height: 1.53;
+  margin: 23px auto 28px;
+}
+.summit-cta {
+  justify-content: center;
+  gap: 13px;
+}
+.summit-cta > *,
+.summit-end a {
+  gap: 11px;
+  padding: 16px 25px;
+  border-radius: 32px;
+  font-size: 16px;
+  font-weight: 600;
+  justify-content: center;
+}
+.summit-cta a,
+.summit-end a {
+  color: white;
+  background: linear-gradient(175deg, #386aff, #123fde);
+  box-shadow:
+    0 5px 14px #1243eb30,
+    inset 0 1px 3px #ffffff6e;
+  border: 1px solid #2156fa;
+}
+.summit-cta a:hover,
+.summit-end a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px #1243eb45;
+}
+.summit-cta button {
+  background: #ffffffbf;
+  border: 1px solid #ffffffcf;
+  box-shadow: 0 3px 13px #17487b11;
+}
+.flight {
+  position: absolute;
+  left: -1%;
+  width: min(22vw, 420px);
+  top: 41%;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 7px #16499824);
+}
+.summit-demo {
+  position: relative;
+  margin: auto;
+  width: min(76%, 1160px);
+  padding: 10px;
+  border-radius: 29px;
+  background: #ffffff70;
+  border: 1px solid white;
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 30px 75px #1a406b24,
+    0 2px 8px #1a406b0d;
+  scroll-margin: 8vh;
+}
+.summit-window {
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px #0f325b14;
+}
+.summit-bar {
+  gap: 14px;
+  border-bottom: 1px solid var(--mist);
+  padding: 16px 25px;
+  color: #536682;
+  font-size: 14px;
+  font-weight: 500;
+}
+.summit-bar span:first-child {
+  font: 720 21px var(--title);
+  letter-spacing: -1px;
+  color: var(--navy);
+  gap: 6px;
+}
+.summit-bar img {
+  width: 30px;
+}
+.summit-slash {
+  color: #b5c4d8;
+}
+.summit-bar small {
+  margin-left: auto;
+  font-size: 12px;
+  background: #f3f6fa;
+  padding: 5px 12px;
+  border-radius: 25px;
+}
+.summit-work {
+  display: grid;
+  grid-template-columns: 19% minmax(0, 1fr) 26%;
+  min-height: 358px;
+}
+.summit-tabs {
+  background: #f7f9fd;
+  padding: 22px 12px;
+  border-right: 1px solid var(--mist);
+}
+.summit-tabs button {
+  width: 100%;
+  font-size: 14px;
+  gap: 10px;
+  padding: 12px;
+  color: var(--copy);
+  font-weight: 500;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.summit-tabs button + button {
+  margin-top: 6px;
+}
+.summit-tabs button:hover,
+.summit-post button:hover {
+  background: #eff3fb;
+}
+.summit-tabs button[aria-pressed="true"],
+.summit-post button[aria-pressed="true"] {
+  background: #e3ecff;
+  color: #144bea;
+  font-weight: 650;
+}
+.summit-stage {
+  padding: 25px 5%;
+  min-width: 0;
+}
+.summit-line {
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.summit-line select {
+  font-size: 13px;
+  color: #394863;
+  border: 1px solid var(--mist);
+  background: white;
+  border-radius: 9px;
+  padding: 7px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin: 21px 0;
+}
+.figures span,
+.summit-chart span,
+.summit-doc p,
+.summit-post p,
+.summit-plan .summit-line span,
+.summit-doc .summit-line span {
+  color: var(--copy);
+  font-size: 13px;
+}
+.figures span:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: #2258f7;
+  margin-right: 6px;
+}
+.figures > div:nth-child(2) span:before {
+  background: #9abfff;
+}
+.figures > div:last-child span:before {
+  background: #0aa384;
+}
+.figures strong {
+  display: block;
+  font-size: clamp(16px, 1.45vw, 24px);
+  letter-spacing: -0.045em;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.summit-chart {
+  height: 157px;
+  background: repeating-linear-gradient(to top, #e8eef7 0 1px, transparent 1px 25%);
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 25px;
+}
+.summit-chart button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 15%;
+  gap: 4px;
+}
+.summit-chart i {
+  background: linear-gradient(#437fff, #1c50f2);
+  width: 29%;
+  border-radius: 5px 5px 0 0;
+}
+.summit-chart i + i {
+  background: #9abfff;
+}
+.summit-chart button[aria-pressed="true"],
+.summit-chart button:hover {
+  background: #2255fb0a;
+  border-radius: 8px;
+}
+.summit-chart span {
+  position: absolute;
+  bottom: -25px;
+  font-size: 12px;
+}
+.summit-chart button[aria-pressed="true"] span {
+  color: var(--sky);
+  font-weight: bold;
+}
+.summit-work aside {
+  margin: 16px 16px 16px 0;
+  border-radius: 15px;
+  padding: 22px;
+  background: linear-gradient(150deg, #e7f0ff, #f6f8fe);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.summit-work aside > span,
+.summit-work aside a {
+  gap: 7px;
+  font-size: 14px;
+  color: #154ada;
+  font-weight: 650;
+}
+.summit-work aside b {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  line-height: 1.26;
+}
+.summit-work aside p {
+  font-size: 14px;
+  color: var(--copy);
+}
+.summit-work aside a {
+  margin-top: auto;
+  padding: 9px 0;
+}
+.summit-work aside a:hover {
+  text-decoration: underline;
+}
+.summit-plan progress {
+  accent-color: var(--sky);
+  width: 100%;
+  height: 10px;
+  margin: 18px auto;
+}
+.summit-plan label {
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--mist);
+  cursor: pointer;
+  font-size: 15px;
+}
+.summit-plan input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sky);
+}
+.summit-plan input:checked + span {
+  text-decoration: line-through;
+  color: #576980;
+}
+.summit-doc,
+.summit-post {
+  padding-block: 15px;
+}
+.summit-doc h3,
+.summit-post h3 {
+  font-size: 24px;
+  margin: 18px 0;
+}
+.summit-doc label {
+  gap: 15px;
+  font-size: 14px;
+  border-block: 1px solid var(--mist);
+  margin: 25px 0;
+  padding: 18px 0;
+  flex-wrap: wrap;
+}
+.summit-doc input {
+  flex: 1;
+  min-width: 68px;
+  accent-color: var(--sky);
+}
+.summit-post {
+  display: grid;
+  grid-template-columns: 1fr 40%;
+  align-items: center;
+  gap: 15px;
+}
+.summit-post img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: 11px;
+}
+.summit-post button {
+  padding: 9px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  text-transform: capitalize;
+  margin-top: 12px;
+}
+.summit-doc small,
+.summit-post small,
+.summit-section > small {
+  font-size: 12px;
+  font-weight: 650;
+  color: #144bdd;
+  letter-spacing: 0.08em;
+}
+.summit-section {
+  width: min(84%, 1180px);
+  margin: clamp(100px, 11vw, 175px) auto;
+  scroll-margin: 8vh;
+}
+.summit h2 {
+  font-size: clamp(35px, 3.8vw, 66px);
+}
+.summit-section > small {
+  display: block;
+  margin-bottom: 21px;
+}
+.summit-flow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4%;
+  margin-top: 56px;
+}
+.summit-flow article {
+  border-top: 1px solid #c9d6eb;
+  padding: 24px 0;
+}
+.summit-flow span {
+  color: #174ff4;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.summit-flow h3 {
+  font-size: clamp(24px, 2vw, 32px);
+  margin: 29px 0 14px;
+}
+.summit-section p {
+  font-size: 17px;
+  color: var(--copy);
+  line-height: 1.6;
+}
+.summit-faq {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 5%;
+}
+.summit-faq details {
+  border-top: 1px solid #c9d6eb;
+}
+.summit-faq details:last-child {
+  border-bottom: 1px solid #c9d6eb;
+}
+.summit-faq summary {
+  list-style: none;
+  gap: 18px;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 23px 0;
+}
+.summit-faq summary::-webkit-details-marker {
+  display: none;
+}
+.summit-faq summary:after {
+  content: "+";
+  font-weight: 400;
+  color: var(--sky);
+  font-size: 24px;
+}
+.summit-faq details[open] summary:after {
+  content: "−";
+}
+.summit-faq p {
+  padding: 0 7% 23px 0;
+}
+.summit-film {
+  width: min(84%, 1180px);
+  margin: clamp(90px, 10vw, 150px) auto 0;
+  scroll-margin: 8vh;
+}
+.summit-film h2 {
+  margin-bottom: 28px;
+}
+.summit-film video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 24px;
+  background: #e9f1ff;
+  box-shadow: 0 24px 70px #1a40822e;
+}
+.summit-end {
+  background:
+    linear-gradient(white, transparent 60%),
+    url("/brand/alatau.webp") center 53% / cover;
+  text-align: center;
+  padding: 64px 14px 145px;
+}
+.summit-end a {
+  width: fit-content;
+  margin: 28px auto 0;
+}
+.summit footer button {
+  font-weight: 600;
+}
+@media (min-width: 1800px) {
+  .flight {
+    left: calc(50% - 940px);
+  }
+}
+@media (max-width: 1240px) {
+  .summit-demo {
+    width: 85%;
+  }
+  .summit-work {
+    grid-template-columns: 185px minmax(0, 1fr) 25%;
+  }
+  .summit-tabs button {
+    font-size: 13px;
+    padding: 12px 8px;
+  }
+  .summit-work aside {
+    padding: 17px;
+  }
+  .summit-bar {
+    padding: 14px 18px;
+  }
+}
+@media (max-width: 1050px) {
+  .summit-demo {
+    width: 91%;
+  }
+  .summit-work {
+    grid-template-columns: minmax(0, 1fr) 30%;
+  }
+  .summit-tabs {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 0;
+    padding: 7px;
+  }
+  .summit-tabs button {
+    justify-content: center;
+  }
+  .summit-tabs button + button {
+    margin: 0;
+  }
+  .summit-intro p {
+    max-width: 56%;
+  }
+  .summit-intro br:not(h1 br) {
+    display: none;
+  }
+  .summit-sky {
+    height: 780px;
+  }
+  .summit-section {
+    width: 90%;
+  }
+  .summit-faq {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+@media (max-width: 820px) {
+  .summit > header {
+    width: 92%;
+    padding: 15px 0;
+    gap: 10px;
+  }
+  .summit-brand {
+    font-size: 24px;
+  }
+  .summit-brand img {
+    width: 37px;
+  }
+  .summit-login {
+    margin-left: auto;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  .summit nav {
+    display: none;
+  }
+  .summit nav[data-open="true"] {
+    display: grid;
+    position: absolute;
+    top: 96%;
+    right: 0;
+    background: white;
+    box-shadow: 0 12px 50px #172c6826;
+    padding: 12px 24px;
+    gap: 6px;
+    border-radius: 18px;
+  }
+  .summit-menu {
+    display: block;
+    font-size: 22px;
+    width: 40px;
+    height: 43px;
+  }
+  .summit h1 {
+    font-size: 6.9vw;
+  }
+  .summit-intro {
+    padding-top: 55px;
+  }
+  .summit-intro p {
+    max-width: 70%;
+    font-size: 16px;
+  }
+  .flight {
+    top: 55%;
+    width: 18vw;
+  }
+  .summit-work {
+    grid-template-columns: 100%;
+  }
+  .summit-work aside {
+    margin: 10px;
+    gap: 8px;
+  }
+  .summit-work aside b {
+    font-size: 17px;
+  }
+  .summit-work aside a {
+    min-height: 43px;
+  }
+  .summit-tabs button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .summit-flow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-top: 32px;
+  }
+  .summit-flow h3 {
+    margin-top: 12px;
+  }
+  .summit-section {
+    margin: 80px auto;
+  }
+  .summit-sky {
+    height: 675px;
+  }
+  .summit-section p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .summit-login {
+    padding: 9px 11px;
+    gap: 4px;
+  }
+  .summit-sky {
+    height: 610px;
+  }
+  .summit-sky img {
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+  .summit-sky:after {
+    background: linear-gradient(#eef7ff44, #f4faffb0 53%, transparent 73%);
+  }
+  .summit h1 {
+    font-size: clamp(32px, 8.35vw, 49px);
+    letter-spacing: -0.06em;
+  }
+  .summit-intro {
+    padding: 59px 9px 64px;
+  }
+  .summit-intro p {
+    max-width: 93%;
+    font-size: 15px;
+    margin: 19px auto 26px;
+  }
+  .summit-cta {
+    gap: 7px;
+  }
+  .summit-cta > * {
+    font-size: 13px;
+    gap: 6px;
+    padding: 13px 14px;
+  }
+  .flight {
+    width: 108px;
+    top: 0;
+    left: -4px;
+  }
+  .summit-demo {
+    width: 94%;
+    padding: 5px;
+    border-radius: 21px;
+  }
+  .summit-window {
+    border-radius: 16px;
+  }
+  .summit-bar {
+    padding: 13px 10px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .summit-bar small {
+    font-size: 10px;
+    padding: 4px 7px;
+  }
+  .summit-bar img {
+    width: 23px;
+  }
+  .summit-bar span:first-child {
+    font-size: 17px;
+  }
+  .summit-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .summit-tabs button {
+    justify-content: flex-start;
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+  .summit-stage {
+    padding: 18px 13px;
+  }
+  .summit-line {
+    font-size: 15px;
+  }
+  .summit-line select {
+    font-size: 12px;
+  }
+  .figures {
+    gap: 4px;
+  }
+  .figures strong {
+    font-size: clamp(12px, 3.55vw, 16px);
+  }
+  .figures span {
+    font-size: 11px;
+  }
+  .summit-chart {
+    height: 118px;
+  }
+  .summit-post h3 {
+    font-size: 18px;
+  }
+  .summit-post button {
+    margin-top: 5px;
+    padding: 8px 5px;
+  }
+  .summit-post {
+    gap: 7px;
+  }
+  .summit-doc h3 {
+    font-size: 21px;
+  }
+  .summit-faq summary {
+    font-size: 16px;
+  }
+  .summit h2 {
+    font-size: 30px;
+  }
+  .summit-end {
+    padding: 42px 10px 96px;
+  }
+  .summit footer button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .summit-cta > * {
+    padding: 12px 9px;
+    font-size: 12px;
+  }
+  .summit h1 {
+    font-size: 7.9vw;
+  }
+  .summit-brand {
+    font-size: 21px;
+  }
+  .summit-login {
+    font-size: 12px;
+  }
+  .summit-tabs button {
+    font-size: 11px;
+  }
+  .summit-bar {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .summit-stage {
+    animation: arrive 0.38s ease-out both;
+  }
+  .flight g {
+    animation: soar 6s ease-in-out infinite;
+    transform-origin: 320px 40px;
+  }
+  .flight path:first-child {
+    animation: dashFlight 24s linear infinite;
+  }
+  @keyframes soar {
+    50% {
+      translate: -6px 9px;
+      rotate: 4deg;
+    }
+  }
+  @keyframes dashFlight {
+    to {
+      stroke-dashoffset: -180;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.summit-tabs button svg {
+  flex: none;
+}
+@media (min-width: 1051px) {
+  .summit-tabs button {
+    padding-inline: 8px;
+    gap: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1350px) and (min-width: 1051px) {
+  .summit-work {
+    grid-template-columns: 184px minmax(0, 1fr) 25%;
+  }
+}

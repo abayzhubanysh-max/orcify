@@ -4,7 +4,7 @@ export const STAGE_LABEL: Record<TaskStatus, string> = {
   classifying_intent: "Доменді анықтау",
   creating_jira_issue: "Orcify Jira-дағы карточка",
   updating_jira: "Карточканы жылжыту",
-  routing_smm: "Awesome Posts-қа бағыттау",
+  routing_smm: "Samal-ға бағыттау",
   routing_finance: "Finance-қа бағыттау",
   extracting_entities: "Деректемелерді алу",
   rendering_docx: "Үлгі бойынша .docx рендері",

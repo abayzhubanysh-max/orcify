@@ -3,17 +3,23 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { TaskRunner } from "../../hooks/useTaskRunner";
 import { api } from "../../lib/api";
 import { formatBytes } from "../../lib/format";
+import samples from "../../lib/samples.json";
 import { STAGE_LABEL } from "../../lib/stages";
 import type { ReportRecord, TaskAttachment } from "../../types/api";
 import { BudgetEditor } from "../finance/BudgetEditor";
 import { BudgetsCard, ForecastCard, MonthOverMonthCard } from "../finance/FinanceExtras";
+import { WhatIf } from "../finance/WhatIf";
+import { GraphMemory } from "../finance/GraphMemory";
 import { ReportArchive } from "../finance/ReportArchive";
 import { FinanceResultView } from "../FinanceResultView";
 import { AgentComposer, AgentStage, Skeleton, TelegramButton, WindowHeader } from "../shared";
 
 const MAX_CSV_BYTES = 5_000_000;
-const DEMO_CSV_URL = "/samples/transactions_demo.csv";
-const DEFAULT_TASK = "Үзіндіні талда: ақша ағынының үзілістері, ең ірі шығыстар, болжам және мұнымен не істеу керек.";
+const DEMOS = {
+  short: { filename: "transactions_demo.csv", balance: "500000" },
+  year: { filename: "coffee_demo_12m.csv", balance: "150000" },
+};
+const DEFAULT_TASK = samples.finance_task;
 
 /** «Қаржы» терезесі: CSV-үзінді -> жергілікті талдау -> PDF-есеп, бюджеттер, болжам, мұрағат, Telegram. */
 export function FinanceWindow({ runner, highlightReport }: { runner: TaskRunner; highlightReport: string | null }) {
@@ -45,10 +51,10 @@ export function FinanceWindow({ runner, highlightReport }: { runner: TaskRunner;
     setAttachment({ filename: file.name, media_type: "text/csv", content: await file.text() });
   };
 
-  const useDemo = async () => {
-    const response = await fetch(DEMO_CSV_URL);
-    setAttachment({ filename: "transactions_demo.csv", media_type: "text/csv", content: await response.text() });
-    setOpeningBalance("500000");
+  const useDemo = async (demo: { filename: string; balance: string }) => {
+    const response = await fetch("/samples/" + demo.filename);
+    setAttachment({ filename: demo.filename, media_type: "text/csv", content: await response.text() });
+    setOpeningBalance(demo.balance);
     setFileError(null);
   };
 
@@ -63,20 +69,22 @@ export function FinanceWindow({ runner, highlightReport }: { runner: TaskRunner;
     });
   };
 
+  // Сценарий негізі: ашылған есеп, әйтпесе болжамы бар ең соңғысы.
+  const basis =
+    reports?.find((r) => r.file.report_id === highlightReport && r.baseline) ?? reports?.find((r) => r.baseline) ?? null;
   const categories = finance?.metrics.expense_by_category.map((c) => c.category) ?? [];
 
   return (
     <div className="px-4 pb-28 pt-5 sm:px-8" data-swarm-scope="finance">
       <WindowHeader title="Қаржы">
-        Үзінді жергілікті есептеледі (pandas): модельге тек агрегаттар жіберіледі. Есеп — мұрағаттағы PDF; оны Telegram-ға
-        бір батырмамен жіберуге болады.
+        CSV файлын жүктеп, кіріс пен шығысты талдаңыз. Қорытындыны PDF түрінде жүктей аласыз.
       </WindowHeader>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <AgentComposer
           id="finance-text"
-          label="Талдаушыға тапсырма"
-          hint="үзінді бойынша нені білгіңіз келеді"
+          label="Нені талдаймыз?"
+          hint="Қажет болса, сұранысты өзгертіңіз"
           placeholder={DEFAULT_TASK}
           text={text}
           onText={setText}
@@ -106,14 +114,17 @@ export function FinanceWindow({ runner, highlightReport }: { runner: TaskRunner;
               </button>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 rounded-[3px] border-2 border-dashed border-paper-line px-3 py-3 text-sm">
+            <div className="upload-area">
               <button type="button" onClick={() => fileInput.current?.click()} className="btn-subtle">
-                CSV-үзіндіні таңдау
+                CSV файлын таңдау
               </button>
-              <button type="button" onClick={() => void useDemo()} className="btn text-brand hover:underline">
-                немесе демо-үзінді
+              <button type="button" onClick={() => void useDemo(DEMOS.short)} className="btn text-brand hover:underline">
+                Демо файлын пайдалану
               </button>
-              <span className="text-xs text-ink-mute">5 МБ-қа дейін, файл құрылғыдан шықпайды</span>
+              <button type="button" onClick={() => void useDemo(DEMOS.year)} className="btn text-brand hover:underline">
+                Кофехана демосы, 12 ай
+              </button>
+              <span className="text-xs text-ink-mute">5 МБ-қа дейін · Талдау осы құрылғыда орындалады</span>
             </div>
           )}
           {fileError && <p className="mt-2 text-sm text-fail">{fileError}</p>}
@@ -121,7 +132,7 @@ export function FinanceWindow({ runner, highlightReport }: { runner: TaskRunner;
         <BudgetEditor suggestions={categories} />
       </div>
 
-      <section data-swarm-focus="finance" className="mt-6 min-h-[200px]" aria-live="polite">
+      <section data-swarm-focus="finance" className="mt-6" aria-live="polite">
         {runner.running ? (
           <div className="space-y-4 rounded-lg bg-white p-5 shadow-card">
             <p className="text-sm text-ink-soft">{STAGE_LABEL[runner.latest?.status ?? "classifying_intent"]}…</p>
@@ -160,12 +171,12 @@ export function FinanceWindow({ runner, highlightReport }: { runner: TaskRunner;
             <BudgetsCard checks={finance.budget_checks} month={finance.metrics.budget_month} />
           </div>
         ) : (
-          <p className="rounded-lg border border-dashed border-paper-line p-6 text-sm text-ink-soft">
-            Үзіндіні жүктеп, «Талдау» батырмасын басыңыз — агенттер есепті осында жинайды: қорытындылар, болжам, айларды салыстыру,
-            бюджеттер және PDF.
-          </p>
+          <div className="report-info"><b>Есепке не кіреді?</b><span>Ақша қозғалысы</span><span>Шығындар</span><span>Айлар бойынша салыстыру</span><span>Болжам</span></div>
         )}
       </section>
+
+      {reports && !runner.running && <WhatIf report={basis} outdated={reports.length > 0} />}
+      {basis && !runner.running && <GraphMemory key={basis.file.report_id} report={basis} />}
 
       <h2 className="mb-3 mt-10 text-sm font-semibold uppercase tracking-wide text-ink-soft">
         Есептер мұрағаты {reports && reports.length > 0 ? <span className="font-normal">· {reports.length}</span> : null}

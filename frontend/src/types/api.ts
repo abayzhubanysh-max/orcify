@@ -178,6 +178,13 @@ export interface ReportFile {
   size_bytes: number;
 }
 
+/** Болжам негізі: тек агрегаттар. */
+export interface ScenarioBaseline {
+  closing_balance: number;
+  forecast: ForecastPoint[];
+  categories: CategoryTotal[];
+}
+
 export interface ReportRecord {
   file: ReportFile;
   created_at: string;
@@ -188,6 +195,175 @@ export interface ReportRecord {
   closing_balance: number;
   headline: string | null;
   issue_key: string | null;
+  /** Ескі есептерде жоқ. */
+  baseline?: ScenarioBaseline | null;
+  daily_income?: { mean: number; sd: number; days: number } | null;
+}
+
+// --- Графтық жады (schemas/memory.py) ---
+
+export interface MemoryCorrection {
+  month: string;
+  delta: number;
+}
+
+export interface MemoryNode {
+  id: string;
+  kind: "month" | "closing" | "average" | "forecast";
+  month: string | null;
+  before: number;
+  after: number;
+  status: "changed" | "same" | "kept" | "untouched";
+}
+
+export interface MemoryRevision {
+  number: number;
+  created_at: string;
+  corrections: MemoryCorrection[];
+}
+
+export interface MemoryView {
+  nodes: MemoryNode[];
+  edges: { source: string; target: string }[];
+  revisions: MemoryRevision[];
+  recomputed: number;
+  total: number;
+}
+
+// --- «Зертхана» (schemas/lab.py) ---
+
+export interface FutureSet {
+  bands: { month: string; low: number; middle: number; high: number }[];
+  shortfalls: number;
+  samples: number[][];
+}
+
+export interface FuturesResult {
+  runs: number;
+  history_months: number;
+  before: FutureSet;
+  after: FutureSet;
+}
+
+export interface Suspect {
+  kind: "payments" | "average" | "customer" | "expense";
+  title: string;
+  before: number;
+  after: number;
+  effect: number;
+  share: number;
+  status: "confirmed" | "partial" | "rejected";
+}
+
+export interface DetectiveReport {
+  month: string;
+  months: string[];
+  compared_months: string[];
+  net_before: number;
+  net_after: number;
+  change: number;
+  meaningful: boolean;
+  usual: boolean | null;
+  suspects: Suspect[];
+}
+
+export interface DetectiveStory {
+  story: string;
+  checks: string[];
+}
+
+export interface ExperimentDraft {
+  title: string;
+  variant_a: string;
+  variant_b: string;
+  metric: string;
+  caution: string;
+}
+
+export interface PlanRequest {
+  daily_mean: number;
+  daily_sd: number;
+  effect_pct: number;
+}
+
+export interface ExperimentPlan {
+  days: number;
+  feasible: boolean;
+}
+
+export interface ExperimentCreate extends ExperimentDraft, PlanRequest {
+  start: string;
+}
+
+export interface ExperimentOutcome {
+  verdict: "better" | "worse" | "unclear" | "too_little";
+  pairs: number;
+  mean_a: number | null;
+  mean_b: number | null;
+  difference: number | null;
+  low: number | null;
+  high: number | null;
+  p_value: number | null;
+}
+
+export interface Experiment extends ExperimentCreate {
+  id: string;
+  created_at: string;
+  schedule: { day: string; variant: "A" | "B"; value: number | null }[];
+  finished: boolean;
+  outcome: ExperimentOutcome | null;
+}
+
+export interface CustomerReaction {
+  persona: { id: number; segment: string; age: number; budget: string; habit: string };
+  choice: "yes" | "maybe" | "no";
+  reason: string;
+}
+
+export type CouncilRole = "finance" | "marketing" | "legal";
+
+export interface Opinion {
+  role: CouncilRole;
+  stance: "for" | "against" | "depends";
+  argument: string;
+  reply: string | null;
+}
+
+export interface CouncilVerdict {
+  decision: "do" | "test" | "wait";
+  reason: string;
+  main_risk: string;
+  first_step: string;
+}
+
+// --- «Егер … болса?» (schemas/scenario.py) ---
+
+export interface ScenarioChange {
+  label: string;
+  target: "income" | "expense";
+  direction: "increase" | "decrease";
+  unit: "money" | "percent";
+  value: number;
+  frequency: "monthly" | "once";
+  start_month: string | null;
+  category: string | null;
+}
+
+export interface ScenarioResult {
+  closing_balance: number;
+  before: ForecastPoint[];
+  after: ForecastPoint[];
+  balance_change: number;
+  negative_before: string | null;
+  negative_after: string | null;
+  extra_income_needed: number;
+}
+
+export interface ScenarioAnswer {
+  changes: ScenarioChange[];
+  clarification: string | null;
+  unverified: number[];
+  result: ScenarioResult | null;
 }
 
 export interface FinanceResult {
@@ -269,7 +445,26 @@ export interface ClearBoardResponse {
 
 // --- Awesome Posts (schemas/smm.py) ---
 
-export type PostTemplate = "cosmos" | "neon" | "summit";
+export type PostTemplate =
+  | "cosmos"
+  | "neon"
+  | "summit"
+  | "dala"
+  | "shanyraq"
+  | "dastarqan"
+  | "baga"
+  | "shaqyru"
+  | "jazba"
+  | "pikir"
+  | "maman"
+  | "jetistik"
+  | "qys"
+  | "syilyq"
+  | "sagat"
+  | "jetkizu"
+  | "gul"
+  | "salystyru"
+  | "sabaq";
 
 export interface PostCopy {
   template: PostTemplate;
@@ -342,6 +537,10 @@ export interface TelegramStatus {
   linked_chats: number;
   handled_messages: number;
   completed_runs: number;
+  auto_send: boolean;
+  auto_pending: number;
+  auto_sent: number;
+  auto_failed: number;
   last_error: string | null;
 }
 

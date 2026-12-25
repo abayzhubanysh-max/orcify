@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     finance_reports_dir: Path = BACKEND_DIR / "var" / "finance_reports"
     finance_budgets_path: Path | None = BACKEND_DIR / "var" / "finance_budgets.json"
 
+    # --- «Зертхана»: бизнес-эксперименттер (жергілікті) ---
+    lab_experiments_path: Path | None = BACKEND_DIR / "var" / "lab_experiments.json"
+
     # --- Telegram-бот (n8n орнына автоматтандыру арнасы) ---
     # Токен TELEGRAM_BOT_API_KEY-ден оқылады (backend/.env ішінде солай аталған).
     telegram_bot_token: SecretStr = Field(

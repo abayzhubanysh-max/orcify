@@ -10,8 +10,8 @@ n8n воркфлоуы сияқты сценарий, бірақ сыртқы о
 * Командалар: /start, /help, /board.
 
 Құпиялылық: Telegram — бұлттық сервис. Бот тек тапсырма келген чатқа
-жауап береді және өздігінен ештеңе жібермейді; UI-дан пост Telegram-ға тек
-айқын батырма арқылы кетеді. LLM, трекер және рендер бұрынғыдай жергілікті жұмыс істейді.
+жауап береді. Сайт нәтижелерін автоматты жіберу тек рұқсат берілген жеке чатқа қосылады.
+LLM, трекер және рендер бұрынғыдай жергілікті жұмыс істейді.
 Бот токені сұраныстар URL-інде тұрады, сондықтан URL ешқашан логқа жазылмайды
 (``httpx`` ``configure_logging`` ішінде WARNING деңгейіне ауыстырылған).
 """
@@ -36,7 +36,8 @@ from app.core.jira_store import COLUMNS, JiraStore
 from app.core.logger import get_logger
 from app.core.pipeline import TaskPipeline
 from app.core.post_store import PostStore
-from app.schemas.legal import LegalOutcome
+from app.schemas.jira import JiraIssue
+from app.schemas.legal import DocumentInfo, LegalOutcome
 from app.schemas.sse import ProgressEvent, TaskResult, TaskStatus
 from app.schemas.tasks import TaskAttachment, TaskCreateRequest
 from app.schemas.telegram import TelegramStatus, TgFile, TgMessage, TgUpdate, TgUser
@@ -127,6 +128,10 @@ class TelegramBot:
         self._status = TelegramStatus(configured=bool(token), polling=False)
         self._slots = asyncio.Semaphore(2)
         self._tasks: set[asyncio.Task[None]] = set()
+        self._site_owner: int | None = None
+        self._site_tasks: set[asyncio.Task[None]] = set()
+        self._send_lock = asyncio.Lock()
+        self._next_site_send = 0.0
 
     @property
     def configured(self) -> bool:
@@ -144,7 +149,7 @@ class TelegramBot:
         *,
         payload: dict[str, JsonValue] | None = None,
         files: dict[str, tuple[str, bytes, str]] | None = None,
-        timeout: float | None = None,
+        timeout: float = 40.0,
     ) -> T | None:
         try:
             if files is not None:
@@ -397,7 +402,107 @@ class TelegramBot:
             parts += [f"• {i.key} {i.summary}" for i in issues[:5]]
         return "\n".join(parts)
 
-    # --- UI-дан жіберу -----------------------------------------------------------
+    # Only the local pairing adapter can opt in. Never infer consent from /start.
+    def enable_site_delivery(self, owner: int) -> None:
+        if self.configured and owner > 0 and self._chats.ids == [owner]:
+            self._site_owner = owner
+            self._status.auto_send = True
+
+    def site_result(self, item: TaskResult | DocumentInfo | JiraIssue) -> None:
+        owner = self._site_owner
+        if owner is None:
+            return
+        if isinstance(item, TaskResult) and not (
+            item.smm or item.hr or (item.finance and item.finance.report_file)
+            or (item.legal and item.legal.outcome is LegalOutcome.RENDERED and item.legal.document)
+        ):
+            return
+        self._status.auto_pending += 1
+        task = asyncio.create_task(self._deliver_site(owner, item))
+        self._site_tasks.add(task)
+        task.add_done_callback(self._site_tasks.discard)
+
+    async def close_site_delivery(self, *, drain: bool) -> None:
+        self._site_owner = None
+        self._status.auto_send = False
+        if self._site_tasks:
+            _, pending = await asyncio.wait(self._site_tasks.copy(), timeout=15 if drain else 0)
+            for task in pending:
+                task.cancel()
+            await asyncio.gather(*pending, return_exceptions=True)
+
+    async def _deliver_site(self, owner: int, item: TaskResult | DocumentInfo | JiraIssue) -> None:
+        # Keep uploads independent of the request/SSE lifetime. Don't retry an
+        # ambiguous delivery: Telegram may have received it before a timeout.
+        async def pace() -> None:
+            await asyncio.sleep(max(0, self._next_site_send - time.monotonic()))
+            self._next_site_send = time.monotonic() + 1.05
+
+        async def text(value: str) -> bool:
+            for start in range(0, len(value), TEXT_LIMIT):
+                await pace()
+                if await self.send_message(owner, value[start:start + TEXT_LIMIT]) is None:
+                    return False
+            return True
+
+        async def deliver() -> bool:
+            if isinstance(item, JiraIssue):
+                title = f"📋 {item.key} · {item.summary}"
+                if item.assignee:
+                    title += f"\nОрындаушы — {item.assignee}"
+                return await text(f"{title}\n\n{item.description}".strip())
+            if isinstance(item, TaskResult):
+                if item.hr:
+                    plan, keys = item.hr.plan, item.hr.issue_keys
+                    lines = [f"🗂 {plan.epic}"]
+                    for i, issue in enumerate(plan.issues):
+                        key = keys[i] if len(keys) == len(plan.issues) else str(i + 1)
+                        lines.append(f"• {key} — {issue.summary}")
+                    return await text("\n".join(lines))
+                if item.smm:
+                    path = self._posts.png_path(item.smm.post.post_id)
+                    if path is None:
+                        return False
+                    copy = item.smm.content
+                    tags = " ".join("#" + tag.lstrip("#") for tag in copy.hashtags)
+                    caption = f"{copy.caption}\n\n{tags}".strip()
+                    await pace()
+                    fits = len(caption) <= CAPTION_LIMIT
+                    if not await self.send_photo(owner, path.read_bytes(), caption if fits else ""):
+                        return False
+                    return fits or await text(caption)
+                if item.finance and item.finance.report_file:
+                    pdf = item.finance.report_file
+                    path = self._reports.pdf_path(pdf.report_id)
+                    if path is None:
+                        return False
+                    await pace()
+                    return await self.send_document(owner, pdf.filename, path.read_bytes(),
+                                                    "application/pdf", _finance_text(item)[:CAPTION_LIMIT])
+                doc = item.legal.document if item.legal else None
+            else:
+                doc = item
+            stored = self._documents.get(doc.document_id) if doc else None
+            if stored is None:
+                return False
+            await pace()
+            return await self.send_document(owner, stored.filename, stored.content, stored.media_type,
+                                            "Келісімшарт дайын")
+
+        try:
+            async with self._send_lock:
+                sent = await deliver()
+            if sent:
+                self._status.auto_sent += 1
+            else:
+                self._status.auto_failed += 1
+        except Exception as exc:
+            self._status.auto_failed += 1
+            log.warning("telegram_site_failed", error_type=type(exc).__name__)
+        finally:
+            self._status.auto_pending -= 1
+
+    # --- UI-дан қолмен жіберу ----------------------------------------------------
 
     async def send_report(self, report_id: str) -> int:
         """Пайдаланушының «Қаржы» терезесіндегі айқын әрекеті: PDF-есепті боттың барлық чаттарына жіберу."""

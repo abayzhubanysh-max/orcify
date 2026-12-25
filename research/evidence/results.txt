@@ -1,0 +1,43 @@
+latency_ms [(48199, 3012.4375, 3001.0, 2337, 3956), (86956, 5434.75, 5559.5, 3696, 7387)] 0.4457081742490455 16
+prompt_tokens [(3083, 192.6875, 191.5, 183, 206), (7343, 458.9375, 457.0, 454, 472)] 0.5801443551681874 16
+completion_tokens [(3030, 189.375, 185.5, 155, 252), (5953, 372.0625, 381.0, 218, 469)] 0.4910129346547959 16
+route Counter({'Legal': 5, 'SMM': 5, 'Finance': 5, 'HR': 5}) 4977.0
+archived pairs [('render_service_contract', 3852, 6360), ('check_counterparty', 2580, 5608), ('draft_claim_letter', 3105, 4866), ('render_supplementary_agreement', 2337, 4105), ('generate_video', 2573, 5656), ('create_jira_issue', 2720, 5577), ('trigger_n8n_workflow', 3441, 5819), ('build_content_plan', 2360, 4900), ('analyze_transactions', 2951, 5687), ('category_expense_summary', 3084, 5078), ('top_counterparties', 2977, 3696), ('detect_anomalies', 3290, 7387), ('render_hr_order', 3956, 5542), ('track_onboarding', 3150, 5406), ('update_staff_schedule', 3025, 6422), ('create_confluence_page', 2798, 4847)]
+archived vs current [(5, 'generate_video', 'render_instagram_post'), (7, 'trigger_n8n_workflow', 'send_telegram_message')]
+catalog Counter({'Legal': 4, 'SMM': 4, 'Finance': 4, 'HR': 4})
+pii [{'values': 4, 'leaked': 1, 'missed': ['Иванов Пётр']}, {'values': 3, 'leaked': 0, 'missed': []}, {'values': 4, 'leaked': 2, 'missed': ['Алматы, ул. Абая 150', 'Ахметова Айгерим']}, {'values': 4, 'leaked': 0, 'missed': []}, {'values': 3, 'leaked': 1, 'missed': ['Ким Елена']}, {'values': 3, 'leaked': 3, 'missed': ['Тамақ Әлемі', 'Нурланов Арман', 'пр. Достык 5']}, {'values': 2, 'leaked': 1, 'missed': ['Петрова Мария']}, {'values': 4, 'leaked': 1, 'missed': ['Жумабеков Ерлан']}, {'values': 4, 'leaked': 1, 'missed': ['Smith John']}, {'values': 3, 'leaked': 1, 'missed': ['Бариста Хаус']}]
+4 1
+3 0
+4 2
+4 0
+3 1
+3 3
+2 1
+4 1
+4 1
+3 1
+mask Counter({3: 20, 2: 15, 4: 15, 1: 6, 5: 6, 0: 1, 6: 1})
+bin_iin ['bin_iin']
+contract_amount ['contract_amount']
+client_name ['client_name']
+scope_of_work ['scope_of_work']
+verdict=<ExperimentVerdict.BETTER: 'better'> pairs=7 mean_a=100.0 mean_b=110.0 difference=10.0 low=10.0 high=10.0 p_value=0.0156
+verdict=<ExperimentVerdict.UNCLEAR: 'unclear'> pairs=7 mean_a=100.0 mean_b=100.0 difference=0.0 low=0.0 high=0.0 p_value=1.0
+verdict=<ExperimentVerdict.UNCLEAR: 'unclear'> pairs=7 mean_a=100.0 mean_b=100.0 difference=0.0 low=-9.24 high=9.24 p_value=1.0
+verdict=<ExperimentVerdict.TOO_LITTLE: 'too_little'> pairs=6 mean_a=None mean_b=None difference=None low=None high=None p_value=None
+88 2026-07-01 2026-10-29 26345732.6 20196330.7 6149401.9 6649401.9 [ForecastPoint(month='2026-11', income=7108927.72, expense=5508136.03, net=1600791.69, balance=8250193.59), ForecastPoint(month='2026-12', income=7108927.72, expense=5508136.03, net=1600791.69, balance=9850985.27), ForecastPoint(month='2027-01', income=7108927.72, expense=5508136.03, net=1600791.69, balance=11451776.96)]
+[MonthlyFlow(month='2026-07', income=7788222.04, expense=8566543.01, net=-778320.97), MonthlyFlow(month='2026-08', income=7059879.62, expense=4002925.11, net=3056954.51), MonthlyFlow(month='2026-09', income=6478681.49, expense=3954939.97, net=2523741.52), MonthlyFlow(month='2026-10', income=5018949.45, expense=3671922.61, net=1347026.84)]
+0 144 144 month='2027-01' low=-549552.6 middle=11243573.8 high=21434812.23 11451776.96
+10 144 175 month='2027-01' low=-2526792.81 middle=9183938.47 high=19197571.3 9319098.64
+20 144 234 month='2027-01' low=-4645859.38 middle=7102150.42 high=16898026.01 7186420.33
+30 144 299 month='2027-01' low=-6839680.73 middle=4949322.56 high=14629632.9 5053742.01
+40 144 377 month='2027-01' low=-8748263.62 middle=2789500.63 high=12457368.17 2921063.7
+50 144 483 month='2027-01' low=-11082653.77 middle=693296.78 high=10233808.65 788385.38
+4181 2025-12-01 2026-11-30 38661560.0 36868800.0 1792760.0 2292760.0 [ForecastPoint(month='2026-12', income=3155810.0, expense=3129900.0, net=25910.0, balance=2318670.0), ForecastPoint(month='2027-01', income=3155810.0, expense=3129900.0, net=25910.0, balance=2344580.0), ForecastPoint(month='2027-02', income=3155810.0, expense=3129900.0, net=25910.0, balance=2370490.0)]
+[MonthlyFlow(month='2025-12', income=3431220.0, expense=3185600.0, net=245620.0), MonthlyFlow(month='2026-01', income=3066330.0, expense=3009600.0, net=56730.0), MonthlyFlow(month='2026-02', income=2974220.0, expense=2998300.0, net=-24080.0), MonthlyFlow(month='2026-03', income=3210480.0, expense=3138700.0, net=71780.0), MonthlyFlow(month='2026-04', income=3220920.0, expense=2948700.0, net=272220.0), MonthlyFlow(month='2026-05', income=3416260.0, expense=2946900.0, net=469360.0), MonthlyFlow(month='2026-06', income=3385190.0, expense=3136600.0, net=248590.0), MonthlyFlow(month='2026-07', income=3108780.0, expense=2959500.0, net=149280.0), MonthlyFlow(month='2026-08', income=3380730.0, expense=3155200.0, net=225530.0), MonthlyFlow(month='2026-09', income=3241450.0, expense=2949100.0, net=292350.0), MonthlyFlow(month='2026-10', income=3403390.0, expense=2951800.0, net=451590.0), MonthlyFlow(month='2026-11', income=2822590.0, expense=3488800.0, net=-666210.0)]
+0 0 0 month='2027-02' low=1493940.7 middle=2353094.58 high=3220414.55 2370490.0
+10 0 16 month='2027-02' low=603024.94 middle=1416059.36 high=2235569.12 1423747.0
+20 0 227 month='2027-02' low=-315557.81 middle=467802.04 high=1232221.03 477004.0
+30 0 821 month='2027-02' low=-1219130.81 middle=-479077.91 high=227843.02 -469739.0
+40 0 996 month='2027-02' low=-2114612.21 middle=-1429735.28 high=-764204.23 -1416482.0
+50 0 1000 month='2027-02' low=-3039681.25 middle=-2380990.82 high=-1764103.63 -2363225.0

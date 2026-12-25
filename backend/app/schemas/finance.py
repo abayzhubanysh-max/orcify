@@ -12,6 +12,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.memory import ReportMemory
+
 
 
 class AnalyzeTransactionsArgs(BaseModel):
@@ -81,6 +83,25 @@ class MonthComparison(BaseModel):
     categories: list[CategoryChange]
 
 
+class MonthDetail(BaseModel):
+    """Толық айдың құрамы: «Зертхана» агенттеріне арналған агрегаттар."""
+
+    month: str
+    income: float
+    expense: float
+    payments: int
+    income_by: list[CounterpartyTotal]
+    expense_by: list[CategoryTotal]
+
+
+class DailyIncome(BaseModel):
+    """Толық айлардағы күндік түсім: эксперимент ұзақтығын есептеу негізі."""
+
+    mean: float
+    sd: float
+    days: int
+
+
 class FinanceMetrics(BaseModel):
     rows: int
     period_start: date
@@ -107,6 +128,9 @@ class FinanceMetrics(BaseModel):
     # Соңғы толық айдағы санаттар бойынша шығыстар — бюджеттерді тексеру негізі.
     budget_month: str | None = None
     last_month_by_category: list[CategoryTotal] = Field(default_factory=list)
+    # «Зертхана» негізі: тек толық айлар, шикі транзакциясыз.
+    history: list[MonthDetail] = Field(default_factory=list)
+    daily_income: DailyIncome | None = None
 
 
 class RiskLevel(StrEnum):
@@ -168,6 +192,24 @@ class ReportFile(BaseModel):
     size_bytes: int
 
 
+class ScenarioBaseline(BaseModel):
+    """Есептің болжам негізі: тек агрегаттар, транзакциясыз."""
+
+    closing_balance: float
+    forecast: list[ForecastPoint] = Field(min_length=1)
+    categories: list[CategoryTotal] = Field(default_factory=list)
+
+    @classmethod
+    def from_metrics(cls, metrics: FinanceMetrics) -> ScenarioBaseline | None:
+        if not metrics.forecast:
+            return None
+        return cls(
+            closing_balance=metrics.closing_balance,
+            forecast=metrics.forecast,
+            categories=metrics.last_month_by_category,
+        )
+
+
 class ReportRecord(BaseModel):
     """Есептер мұрағатының жазбасы: шикі транзакциясыз метадеректер."""
 
@@ -180,6 +222,13 @@ class ReportRecord(BaseModel):
     closing_balance: float
     headline: str | None = None
     issue_key: str | None = None
+    # «Егер … болса?» сценарийінің негізі; ескі есептерде жоқ.
+    baseline: ScenarioBaseline | None = None
+    # Графтық жады: айлық жиынтықтар, болжам негізі және түзетулер тарихы.
+    memory: ReportMemory | None = None
+    # «Зертхана» агенттерінің негізі (тізімде қайтарылмайды: көлемі үлкен).
+    history: list[MonthDetail] = Field(default_factory=list)
+    daily_income: DailyIncome | None = None
 
 
 class FinanceResult(BaseModel):

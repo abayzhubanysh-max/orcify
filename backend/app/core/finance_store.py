@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import re
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from app.core.logger import get_logger
 from app.schemas.finance import BudgetCheck, Budgets, FinanceMetrics, ReportRecord
+from app.schemas.memory import ReportMemory
 
 log = get_logger(__name__)
 _ID_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -93,6 +95,18 @@ class ReportStore:
         record.issue_key = issue_key
         with self._lock:
             (self._dir / f"{report_id}.json").write_text(record.model_dump_json(indent=1), encoding="utf-8")
+
+    def update_memory(
+        self, report_id: str, change: Callable[[ReportMemory], ReportMemory]
+    ) -> ReportMemory | None:
+        """Графтық жадыны бір құлыптың ішінде оқып, өзгертіп, сақтайды."""
+        with self._lock:
+            record = self.get(report_id)
+            if record is None or record.memory is None:
+                return None
+            record.memory = change(record.memory)
+            (self._dir / f"{report_id}.json").write_text(record.model_dump_json(indent=1), encoding="utf-8")
+            return record.memory
 
     def pdf_path(self, report_id: str) -> Path | None:
         if not _ID_RE.fullmatch(report_id):

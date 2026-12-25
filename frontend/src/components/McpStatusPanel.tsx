@@ -6,7 +6,7 @@ import type { Domain, McpServerHealth } from "../types/api";
 const LABEL: Record<string, string> = {
   local_finance: "Local Finance",
   orcify_jira: "Orcify Jira",
-  awesome_posts: "Awesome Posts",
+  awesome_posts: "Samal SMM",
 };
 
 /** MCPServerManager тізілімі: белсенді доменге қандай серверлер қосылған және олар қандай күйде. */
@@ -28,7 +28,7 @@ export function McpStatusPanel({ activeDomain }: { activeDomain: Domain | null }
 
   return (
     <section className="rounded-lg bg-white p-5 shadow-card">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-soft">MCP-серверы</h2>
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-soft">MCP серверлері</h2>
       <ul className="space-y-2.5">
         {servers.map((s) => {
           const inScope = activeDomain === null || s.domains.includes(activeDomain);

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { DEMO } from "../demo/mode";
 import { api } from "../lib/api";
 import type { HealthResponse } from "../types/api";
 
@@ -9,7 +10,7 @@ const ERROR_TEXT: Record<string, string> = {
   model_not_found: "модель жүктелмеген",
 };
 
-/** Жергілікті өңдеу индикаторы: қандай модель жұмыс істейді және деректер бұлтқа кетпейді. */
+/** Жергілікті модель күйі. */
 export function PrivacyBadge() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [backendDown, setBackendDown] = useState(false);
@@ -34,29 +35,37 @@ export function PrivacyBadge() {
   }, []);
 
   const ok = health?.status === "ok";
-  const model = health?.llm.model?.replace(/^unsloth\//, "").replace(/-GGUF$/, "") ?? "Gemma 4";
+  const model =
+    health?.llm.model
+      ?.replace(/^unsloth\//, "")
+      .replace(/-GGUF$/, "")
+      .replace(/^gemma-4-E4B-it$/i, "Gemma 4 E4B") ?? "Gemma 4";
   const problem = backendDown
     ? "бэкенд жауап бермейді"
     : health && !ok
       ? (ERROR_TEXT[health.llm.error_code ?? ""] ?? "модель қолжетімсіз")
       : null;
 
+  if (DEMO)
+    return (
+      <div className="model-block" title="Есептеулер браузеріңізде жүреді">
+        <b>Gemma 4 E4B</b>
+        <span>
+          <i className="bg-local" />
+          Жазылған жауаптар
+        </span>
+      </div>
+    );
   return (
     <div
-      className={`flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs ${
-        problem ? "border-warn/30 bg-warn-soft text-warn" : "border-local/25 bg-local-soft text-local"
-      }`}
-      title="Сұраныстарды жергілікті модель өңдейді. Трекер, пост рендері және CSV талдауы да құрылғыда жұмыс істейді."
+      className="model-block"
+      title={health?.llm.context_length ? "Контекст · " + health.llm.context_length : undefined}
     >
-      <span className={`h-2 w-2 rounded-full ${problem ? "bg-warn" : "bg-local"} ${ok ? "animate-pulse" : ""}`} />
-      {problem ? (
-        <span>Жергілікті модель: {problem}</span>
-      ) : (
-        <span>
-          <strong className="font-semibold">Жергілікті</strong> · {model}
-          {health?.llm.context_length ? ` · ctx ${health.llm.context_length}` : ""} · деректер құрылғыдан шықпайды
-        </span>
-      )}
+      <b>{model}</b>
+      <span className={problem ? "text-warn" : ""}>
+        <i className={problem ? "bg-warn" : ok ? "bg-local" : "bg-ink-mute"} />
+        {problem || (ok ? "Жергілікті модель" : "Тексерілуде…")}
+      </span>
     </div>
   );
 }

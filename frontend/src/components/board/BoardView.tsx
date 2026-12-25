@@ -1,8 +1,10 @@
+import samples from "../../lib/samples.json";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { useBoard } from "../../hooks/useBoard";
 import type { View } from "../../hooks/useHashRoute";
 import type { TaskRunner } from "../../hooks/useTaskRunner";
+import { labelName } from "../../lib/labels";
 import { api } from "../../lib/api";
 import type { IssuePriority, IssueStatus, IssueType, JiraIssue } from "../../types/api";
 import { PRIORITY_LABEL, SearchIcon, TYPE_LABEL } from "../icons";
@@ -10,23 +12,22 @@ import { AgentComposer, AgentStage, WindowHeader, type ComposerSample } from "..
 import { IssueCard } from "./IssueCard";
 import { IssueModal } from "./IssueModal";
 
-const PLANNER_SAMPLES: ComposerSample[] = [
-  { label: "Дизайнерді онбордингке қабылдау", text: "Жаңа дизайнерді онбордингке қабылдау жоспарын құр: жұмыс орны мен қолжетімділіктер, командамен танысу, қабылдау бұйрығы, тәлімгер және алғашқы тапсырма." },
-  { label: "Сайтты жетілдіру", text: "Олимпиададан бұрын Orcify лендингінде нені өзгерту керек: скриншоттарды жаңарту, құпиялылық туралы бөлім қосу, бейне туралы ескірген блокты алып тастау, мобильді нұсқаны тексеру." },
-];
+const PLANNER_SAMPLES: ComposerSample[] = samples.planner;
 
 interface Props {
+  initialIssue?: string | null;
+  showPlanner?: boolean;
   /** Planner раннері: мақсатты тапсырмаларға тақтаның өзінде бөледі. */
   runner: TaskRunner;
   onNavigate: (view: View, params?: Record<string, string>) => void;
 }
 
 /** Orcify Jira: тек тапсырмалар — нені өзгерту, қосу немесе алып тастау. Агент нәтижелері — өз терезелерінде. */
-export function BoardView({ runner, onNavigate }: Props) {
+export function BoardView({ runner, onNavigate, initialIssue = null, showPlanner = false }: Props) {
   const { board, error, apply, update, remove, reload } = useBoard(!runner.running);
-  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(initialIssue);
   const [query, setQuery] = useState("");
-  const [plannerOpen, setPlannerOpen] = useState(false);
+  const [plannerOpen, setPlannerOpen] = useState(showPlanner);
   const [plannerText, setPlannerText] = useState("");
   const [creating, setCreating] = useState(false);
   const [dragKey, setDragKey] = useState<string | null>(null);
@@ -82,7 +83,7 @@ export function BoardView({ runner, onNavigate }: Props) {
 
   const issues = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (board?.issues ?? []).filter((i) => q === "" || i.summary.toLowerCase().includes(q) || i.key.toLowerCase().includes(q) || i.labels.some((l) => l.toLowerCase().includes(q)));
+    return (board?.issues ?? []).filter((i) => q === "" || i.summary.toLowerCase().includes(q) || i.key.toLowerCase().includes(q) || i.labels.some((l) => l.toLowerCase().includes(q) || labelName(l).toLowerCase().includes(q)));
   }, [board, query]);
 
   const byStatus = useMemo(() => {
@@ -115,28 +116,27 @@ export function BoardView({ runner, onNavigate }: Props) {
   return (
     <div className="px-4 pb-28 pt-5 sm:px-8">
       <WindowHeader
-        title={`${board?.project_key ?? "ORC"} тақтасы`}
+        title="Тапсырмалар"
         actions={
           <>
             <button type="button" className="btn-primary" onClick={() => setCreating(true)}>
               + Тапсырма жасау
             </button>
             <button type="button" className="btn-subtle" aria-expanded={plannerOpen} onClick={() => setPlannerOpen((v) => !v)}>
-              Planner
+              Жоспар құру
             </button>
             <ClearMenu doneCount={doneCount} total={board?.issues.length ?? 0} onClear={(s) => void clear(s)} />
           </>
         }
       >
-        Нені өзгерту, қосу немесе алып тастау керектігінің тізімі. Карточкаларды бағандар арасында сүйреңіз; агенттер осында
-        қысқа карточкалар қосады, ал олардың нәтижелері өз терезелерінде ашылады.
+        Тапсырманың күйін өзгерту үшін оны басқа бағанға сүйреңіз. Нәтижені көру үшін карточканы ашыңыз.
       </WindowHeader>
 
       {plannerOpen && (
         <div className="mb-5">
           <AgentComposer
             id="planner-text"
-            label="Planner"
+            label="Жоспар құру"
             hint="мақсатты сипаттаңыз — агент оны тақтадағы тапсырмаларға бөледі"
             placeholder="Мысалы: жобаны қорғауға демо дайындау — интерфейс пен бэкендте нені аяқтау керек"
             text={plannerText}
@@ -295,7 +295,7 @@ function QuickAdd({ onCreate }: { onCreate: (summary: string) => Promise<unknown
 }
 
 /** Жаңа тапсырманың толық формасы. */
-function CreateIssueDialog({
+export function CreateIssueDialog({
   onClose,
   onCreate,
 }: {
@@ -308,6 +308,7 @@ function CreateIssueDialog({
   const [priority, setPriority] = useState<IssuePriority>("medium");
   const [labels, setLabels] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -317,7 +318,8 @@ function CreateIssueDialog({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!summary.trim()) return;
+    if (busy || !summary.trim()) return;
+    setFailed(false);
     setBusy(true);
     try {
       await onCreate({
@@ -327,6 +329,8 @@ function CreateIssueDialog({
         priority,
         labels: labels.split(",").map((l) => l.trim().toUpperCase()).filter(Boolean).slice(0, 6),
       });
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -373,6 +377,7 @@ function CreateIssueDialog({
           Белгілер <span className="font-normal text-ink-mute">үтір арқылы</span>
           <input value={labels} onChange={(e) => setLabels(e.target.value)} placeholder="FRONTEND, BUG" className={`${input} mt-1 font-normal`} />
         </label>
+        {failed && <p role="alert" className="text-sm text-fail">Тапсырманың сақталғанын растау мүмкін болмады. Қайталап жібермес бұрын тақтаны тексеріңіз.</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="btn-subtle">
             Болдырмау

@@ -8,11 +8,14 @@ from app.channels.telegram import TelegramBot
 from app.core.document_store import DocumentStore
 from app.core.finance_store import BudgetStore, ReportStore
 from app.core.jira_store import JiraStore
+from app.core.experiments import ExperimentStore
+from app.core.lab_service import LabService
 from app.core.legal_service import LegalService
 from app.core.llm_client import LLMClient
 from app.core.pipeline import TaskPipeline
 from app.core.post_renderer import PostRenderer
 from app.core.post_store import PostStore
+from app.core.scenario_service import ScenarioService
 from app.core.task_store import TaskStore
 from app.mcp.manager import MCPServerManager
 
@@ -69,6 +72,21 @@ def get_telegram_bot(request: Request) -> TelegramBot | None:
 
 def get_report_store(request: Request) -> ReportStore:
     store: ReportStore = request.app.state.reports
+    return store
+
+
+def get_scenario_service(request: Request) -> ScenarioService:
+    service: ScenarioService = request.app.state.scenarios
+    return service
+
+
+def get_lab_service(request: Request) -> LabService:
+    service: LabService = request.app.state.lab
+    return service
+
+
+def get_experiment_store(request: Request) -> ExperimentStore:
+    store: ExperimentStore = request.app.state.experiments
     return store
 
 

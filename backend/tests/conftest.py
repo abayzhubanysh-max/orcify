@@ -25,6 +25,7 @@ def settings(tmp_path: Path) -> Settings:
         posts_dir=tmp_path / "posts",
         finance_reports_dir=tmp_path / "finance_reports",
         finance_budgets_path=tmp_path / "finance_budgets.json",
+        lab_experiments_path=tmp_path / "lab_experiments.json",
         telegram_chats_path=tmp_path / "telegram_chats.json",
     )
 

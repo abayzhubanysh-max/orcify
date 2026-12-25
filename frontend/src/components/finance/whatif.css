@@ -1,0 +1,295 @@
+.whatif {
+  margin-top: 24px;
+  padding: clamp(18px, 2vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 5px 19px #16376606;
+}
+.whatif > h2 {
+  font: 680 clamp(20px, 1.7vw, 27px)/1.2 var(--title);
+  letter-spacing: -0.045em;
+}
+.whatif-lead {
+  max-width: 72ch;
+  margin-top: 6px;
+  color: var(--sub);
+  font-size: 15px;
+}
+.whatif-ask {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+:is(.whatif, .lab) .whatif-ask input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--paper);
+  font-size: 16px;
+}
+.whatif-ask .btn-primary {
+  min-width: 124px;
+  border-radius: 30px;
+}
+.whatif-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.whatif-examples button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.whatif-examples button:hover:enabled {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.whatif-examples .plain,
+.whatif-add {
+  border: 0;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.whatif-note {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--warning);
+  color: rgb(var(--amber));
+  font-size: 15px;
+}
+.whatif-verdict {
+  margin-top: 26px;
+}
+.whatif-verdict h3 {
+  font: 680 clamp(23px, 2.3vw, 36px)/1.15 var(--title);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.whatif-verdict[data-tone="bad"] h3 {
+  color: rgb(var(--red));
+}
+.whatif-verdict[data-tone="good"] h3 {
+  color: rgb(var(--green));
+}
+.whatif-verdict p {
+  max-width: 74ch;
+  margin-top: 10px;
+  color: var(--sub);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.whatif-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr);
+  gap: clamp(20px, 2.6vw, 44px);
+  align-items: start;
+  margin-top: 24px;
+}
+.whatif-chart {
+  min-width: 0;
+}
+.whatif-chart > div {
+  position: relative;
+  margin-top: 10px;
+}
+.whatif-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.whatif-chart figcaption b {
+  margin-right: auto;
+  color: var(--ink);
+}
+.whatif-chart span[data-line]::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  margin-right: 7px;
+  border-radius: 2px;
+  vertical-align: middle;
+  background: var(--dim);
+}
+.whatif-chart span[data-line="after"]::before {
+  background: var(--accent);
+}
+.whatif-chart svg {
+  display: block;
+}
+.whatif-chart svg text {
+  fill: var(--dim);
+  font-size: 12px;
+}
+.whatif-chart svg line {
+  stroke: var(--line);
+}
+.whatif-chart svg line[data-zero="true"],
+.whatif-chart svg .cross {
+  stroke: var(--dim);
+}
+.whatif-chart svg path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.whatif-chart path[data-line="before"] {
+  stroke: var(--dim);
+}
+.whatif-chart path[data-line="after"] {
+  stroke: var(--accent);
+}
+.whatif-chart circle {
+  fill: var(--dim);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+.whatif-chart circle[data-line="after"] {
+  fill: var(--accent);
+}
+.whatif-chart rect {
+  fill: transparent;
+}
+.whatif-tip {
+  position: absolute;
+  top: 0;
+  display: grid;
+  gap: 3px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 8px 22px #14305c26;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.whatif-chart table {
+  width: 100%;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.whatif-chart :is(th, td) {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.whatif-chart thead th {
+  border: 0;
+  color: var(--dim);
+  font-weight: 500;
+}
+.whatif-chart th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+.whatif-chart td[data-low="true"] {
+  color: rgb(var(--red));
+  font-weight: 650;
+}
+.whatif-changes h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.whatif-change {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--paper);
+}
+.whatif-change legend {
+  float: left;
+  grid-column: 1 / -1;
+  padding-right: 34px;
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.whatif-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--dim);
+  font-size: 20px;
+}
+.whatif-remove:hover {
+  background: var(--column);
+  color: var(--ink);
+}
+.whatif-change :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 14px;
+}
+.whatif-value {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52px;
+  gap: 4px;
+}
+.whatif-change .wide,
+.whatif-change [role="alert"] {
+  grid-column: 1 / -1;
+}
+.whatif-change [role="alert"] {
+  color: rgb(var(--amber));
+  font-size: 13px;
+}
+.whatif-add {
+  min-height: 40px;
+  margin-top: 8px;
+}
+.whatif-foot {
+  max-width: 80ch;
+  margin-top: 18px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.whatif :is(button, input, select):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 1100px) {
+  .whatif-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .whatif-ask {
+    flex-direction: column;
+  }
+  :is(.whatif, .lab) .whatif-ask input {
+    flex: none;
+    font-size: 15px;
+  }
+  .whatif-ask .btn-primary {
+    min-height: 48px;
+  }
+}

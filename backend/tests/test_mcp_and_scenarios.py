@@ -20,6 +20,7 @@ from app.config import BACKEND_DIR, Settings
 from app.core.anonymizer import AnonymizationSession
 from app.core.jira_store import JiraStore
 from app.core.post_renderer import PostRenderer
+from app.schemas.smm import PostTemplate
 from app.core.post_store import PostStore
 from app.main import create_app
 from app.mcp.manager import MCPServerManager, PiiLeakError, build_default_manager
@@ -298,7 +299,10 @@ def test_smm_render_failure_is_reported(settings: Settings, tmp_path: Path) -> N
 def test_post_templates_and_safe_ids(settings: Settings) -> None:
     with make_client(settings, smm_handler()) as client:
         templates = client.get("/api/posts/templates").json()
-        assert [t["id"] for t in templates] == ["cosmos", "neon", "summit"]
+        assert [t["id"] for t in templates] == [t.value for t in PostTemplate] and len(templates) == 19
+        for t in templates:  # әр үлгінің фоны да, мысалы да ашылады
+            assert client.get(t["background_url"]).status_code == 200
+            assert client.get(t["preview_url"]).status_code == 200
         background = client.get(templates[0]["background_url"])
         assert background.status_code == 200 and background.headers["content-type"] == "image/jpeg"
         preview = client.get(templates[1]["preview_url"])

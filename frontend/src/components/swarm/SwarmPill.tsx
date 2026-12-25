@@ -4,9 +4,8 @@ import type { TaskRunner } from "../../hooks/useTaskRunner";
 import { AGENTS, DOMAIN_LEADS } from "../../lib/agents";
 import { STAGE_LABEL, STAGE_PLAN } from "../../lib/stages";
 import { Avatar } from "../icons";
-import { SWARM_SIZE } from "./AgentSwarm";
 
-/** Жүйенің төменгі тақтайшасы: «16 агент · 3 / 6 кезең», прогресс, ағымдағы әрекет, уақыт. */
+/** Жүйенің төменгі тақтайшасы: прогресс, ағымдағы әрекет, уақыт. */
 export function SwarmPill({ runner, onOpenResult }: { runner: TaskRunner; onOpenResult?: () => void }) {
   const { latest, events, startedAt, running, domain } = runner;
   const [now, setNow] = useState(() => performance.now());
@@ -50,7 +49,7 @@ export function SwarmPill({ runner, onOpenResult }: { runner: TaskRunner; onOpen
           ))}
         </span>
         <span className="whitespace-nowrap font-semibold tabular-nums">
-          {SWARM_SIZE} агент
+          Orcify
         </span>
         <span className="hidden whitespace-nowrap tabular-nums text-white/60 sm:inline">
           {Math.min(step, plan.length)} / {plan.length} кезең

@@ -1,0 +1,17 @@
+﻿id,expected_nov,expected_dec,scoped_ms,full_ms,difference_ms,scoped_input,full_input,scoped_output,full_output
+1,render_service_contract,render_service_contract,3852,6360,2508,205,471,252,431
+2,check_counterparty,check_counterparty,2580,5608,3028,206,472,166,394
+3,draft_claim_letter,draft_claim_letter,3105,4866,1761,192,458,186,331
+4,render_supplementary_agreement,render_supplementary_agreement,2337,4105,1768,190,456,155,290
+5,generate_video,render_instagram_post,2573,5656,3083,204,465,165,392
+6,create_jira_issue,create_jira_issue,2720,5577,2857,196,457,173,381
+7,trigger_n8n_workflow,send_telegram_message,3441,5819,2378,196,457,219,409
+8,build_content_plan,build_content_plan,2360,4900,2540,194,455,155,347
+9,analyze_transactions,analyze_transactions,2951,5687,2736,193,458,178,381
+10,category_expense_summary,category_expense_summary,3084,5078,1994,191,456,186,358
+11,top_counterparties,top_counterparties,2977,3696,719,189,454,171,218
+12,detect_anomalies,detect_anomalies,3290,7387,4097,191,456,203,469
+13,render_hr_order,render_hr_order,3956,5542,1586,183,456,244,376
+14,track_onboarding,track_onboarding,3150,5406,2256,185,458,202,392
+15,update_staff_schedule,update_staff_schedule,3025,6422,3397,183,456,190,436
+16,create_confluence_page,create_confluence_page,2798,4847,2049,185,458,185,348

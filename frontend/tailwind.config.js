@@ -8,20 +8,19 @@ export default {
         mono: ["Cascadia Code", "Consolas", "ui-monospace", "monospace"],
       },
       colors: {
-        // Салқын «трекерлік» палитра: мәтін, бағандар фоны, сызықтар.
-        ink: { DEFAULT: "#172b4d", soft: "#44546f", mute: "#626f86" },
-        paper: { DEFAULT: "#f7f8f9", card: "#ffffff", line: "#dcdfe4", col: "#f1f2f4" },
-        brand: { DEFAULT: "#0c66e4", hover: "#0055cc", soft: "#e9f2ff" },
-        local: { DEFAULT: "#0f7a5c", soft: "#e3f2ec" },
-        warn: { DEFAULT: "#a15c07", soft: "#fbf0dc" },
-        fail: { DEFAULT: "#b3261e", soft: "#fbe7e5" },
+        ink: { DEFAULT: "rgb(var(--text) / <alpha-value>)", soft: "rgb(var(--soft) / <alpha-value>)", mute: "rgb(var(--muted) / <alpha-value>)" },
+        paper: { DEFAULT: "var(--paper)", card: "var(--card)", line: "var(--line)", col: "var(--column)" },
+        brand: { DEFAULT: "rgb(var(--primary) / <alpha-value>)", hover: "var(--hover)", soft: "var(--wash)" },
+        local: { DEFAULT: "rgb(var(--green) / <alpha-value>)", soft: "var(--success)" },
+        warn: { DEFAULT: "rgb(var(--amber) / <alpha-value>)", soft: "var(--warning)" },
+        fail: { DEFAULT: "rgb(var(--red) / <alpha-value>)", soft: "var(--danger)" },
         // Графиктердің категориялық слоттары (dataviz: validate_palette.js тексерген, light).
         series: { 1: "#2a78d6", 2: "#eb6834" },
         // Агенттер «салатын» бөлектеу жақтауы (дизайн редакторларындағыдай).
-        select: "#1d7afc",
+        select: "rgb(var(--primary) / <alpha-value>)",
       },
       boxShadow: {
-        card: "0 1px 1px rgba(9,30,66,.25), 0 0 1px rgba(9,30,66,.31)",
+        card: "0 0 0 1px var(--line), 0 3px 10px rgba(21,38,80,.04)",
         raised: "0 8px 12px rgba(9,30,66,.15), 0 0 1px rgba(9,30,66,.31)",
       },
       keyframes: {

@@ -12,11 +12,29 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.text import OptionalText
+
 
 class PostTemplate(StrEnum):
     COSMOS = "cosmos"  # анонс / команданы таныстыру: ғарыш, үлкен градиентті тақырып
     NEON = "neon"  # өнімді іске қосу / акция: түнгі неонды қала, жолақ және батырма
     SUMMIT = "summit"  # дәйексөз / іс-шара: таулар, тыныш типография
+    DALA = "dala"  # ашылу, жаңа мекенжай, жақсы жаңалық
+    SHANYRAQ = "shanyraq"  # мереке, құттықтау, алғыс айту
+    DASTARQAN = "dastarqan"  # кофехана, тағам, мәзірдегі жаңа өнім
+    BAGA = "baga"  # үлкен жеңілдік, арнайы баға
+    SHAQYRU = "shaqyru"  # іс-шара, шеберлік сабағы, тіркелу
+    JAZBA = "jazba"  # пайдалы кеңес, нұсқаулық, жиі сұрақ
+    PIKIR = "pikir"  # клиент пікірі, алғыс хат
+    MAMAN = "maman"  # бос жұмыс орны, жаңа қызметкер
+    JETISTIK = "jetistik"  # нәтиже, сан, мерейтой
+    QYS = "qys"  # жаңа жыл, қысқы ұсыныс, маусым басы
+    SYILYQ = "syilyq"  # ұтыс ойыны, сыйлық, бонус
+    SAGAT = "sagat"  # жұмыс уақыты, соңғы күн, еске салу
+    JETKIZU = "jetkizu"  # жеткізу қызметі, жаңа бағыт
+    GUL = "gul"  # сұлулық салоны, гүл, нәзік құттықтау
+    SALYSTYRU = "salystyru"  # бұрын және қазір, екі нұсқаны салыстыру
+    SABAQ = "sabaq"  # курс, оқу орталығы, жаңа топ
 
 
 class PostCopySchema(BaseModel):
@@ -25,11 +43,11 @@ class PostCopySchema(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     template: PostTemplate = Field(description="Пост мағынасына сай безендіру үлгісі")
-    kicker: str | None = Field(max_length=40, description="Тақырып үстіндегі қысқа жазу (NEW, −30%, 12 ЖЕЛТОҚСАН)")
+    kicker: OptionalText = Field(max_length=40, description="Тақырып үстіндегі қысқа жазу (NEW, −30%, 12 желтоқсан)")
     headline: str = Field(min_length=1, max_length=48, description="Тақырыптың бірінші жолы, 1–3 сөз")
     headline_accent: str = Field(min_length=1, max_length=48, description="Екінші, акценттік жол, 1–3 сөз")
     subtitle: str = Field(max_length=160, description="Ішкі тақырып, бір сөйлем")
-    cta: str | None = Field(max_length=40, description="Батырмадағы әрекетке шақыру, 1–3 сөз")
+    cta: OptionalText = Field(max_length=40, description="Батырмадағы әрекетке шақыру, 1–3 сөз")
     handle: str = Field(max_length=40, description="Бренд аккаунты, @ белгісінен басталады")
     caption: str = Field(max_length=1500, description="Instagram үшін постқа жазба")
     hashtags: list[str] = Field(max_length=12, description="Бос орынсыз хэштегтер")

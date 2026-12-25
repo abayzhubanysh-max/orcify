@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
+from app.core import graph_memory
 from app.core.finance_pdf import FinancePdfRenderer
 from app.core.finance_store import BudgetStore, ReportStore
 from app.core.llm_client import ChatMessage, LLMClient
@@ -27,6 +28,7 @@ from app.schemas.finance import (
     FinanceReportSchema,
     ReportFile,
     ReportRecord,
+    ScenarioBaseline,
 )
 
 ANALYST_PROMPT: Final = "finance_analyst"
@@ -79,7 +81,7 @@ class FinanceService:
 
     async def summarize(self, metrics: FinanceMetrics, budgets: list[BudgetCheck]) -> FinanceReportSchema:
         # Модель тек агрегаттарды (және бюджет қорытындыларын) көреді, үзінді жолдарын емес.
-        payload = metrics.model_dump(mode="json", exclude={"columns_detected", "warnings"})
+        payload = metrics.model_dump(mode="json", exclude={"columns_detected", "warnings", "history", "daily_income"})
         payload["budget_checks"] = [b.model_dump(mode="json") for b in budgets]
         messages = [
             ChatMessage(role="system", content=self._prompts.load(ANALYST_PROMPT)),
@@ -111,6 +113,10 @@ class FinanceService:
                 net=metrics.net,
                 closing_balance=metrics.closing_balance,
                 headline=report.headline if report else None,
+                baseline=ScenarioBaseline.from_metrics(metrics),
+                memory=graph_memory.build(metrics),
+                history=metrics.history,
+                daily_income=metrics.daily_income,
             ),
             pdf,
         )

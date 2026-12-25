@@ -1,0 +1,355 @@
+.samal-hero {
+  padding: clamp(18px, 2vw, 34px) 0 clamp(30px, 3vw, 52px);
+}
+.samal-hero .flight {
+  top: 10%;
+}
+.samal-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 1px;
+  background: var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.samal-brief,
+.samal-pack {
+  min-width: 0;
+  background: var(--card);
+  padding: clamp(18px, 1.9vw, 32px);
+}
+.samal .agent-form {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.samal .agent-form > label:first-child {
+  font: 680 clamp(19px, 1.5vw, 25px)/1.25 var(--title);
+  letter-spacing: -0.045em;
+}
+.samal .agent-form textarea {
+  border-radius: 14px;
+  min-height: 128px;
+}
+.samal .template-strip {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.samal .template-strip :is(img, .auto-tile) {
+  aspect-ratio: 4/5;
+}
+.samal .template-strip span:last-child {
+  display: block;
+}
+.template-use {
+  margin-top: 10px;
+  color: var(--sub);
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .samal .template-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.samal .composer-footer {
+  flex-direction: column;
+  align-items: stretch;
+}
+.samal .composer-footer .btn-primary {
+  margin: 0;
+  min-height: 50px;
+  border-radius: 32px;
+  font-size: 15px;
+}
+.samal-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--column);
+}
+.samal-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.samal-tabs button:hover {
+  color: var(--ink);
+}
+.samal-tabs button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 2px 8px #1a406b1f;
+}
+.samal-pack [role="alert"] {
+  margin-top: 14px;
+  color: rgb(var(--amber));
+  font-size: 14px;
+}
+.samal-version {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+.samal-image img,
+.samal-wait-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.samal-image {
+  align-self: start;
+  border-radius: 14px;
+  box-shadow: 0 12px 26px #14305c33;
+}
+.samal-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.samal-handle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.samal-handle small {
+  color: var(--dim);
+  font-size: 13px;
+}
+.samal-text {
+  flex: 1 1 0;
+  min-height: 220px;
+  overflow: auto;
+  padding-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.samal-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.samal-actions :is(.btn-primary, .btn-subtle) {
+  min-height: 42px;
+  border-radius: 24px;
+}
+.samal-actions label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.samal-actions input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.samal-actions > [role="status"] {
+  font-size: 13px;
+  color: var(--sub);
+}
+.samal-wait {
+  width: 58%;
+  margin: 20px auto 0;
+  text-align: center;
+  color: var(--sub);
+}
+.samal-wait p {
+  margin-top: 14px;
+}
+.samal-empty {
+  padding: 90px 12%;
+  text-align: center;
+  color: var(--sub);
+}
+.samal-board {
+  margin-top: 10px;
+  padding: clamp(18px, 1.9vw, 32px);
+  border-radius: 20px;
+  background: var(--card);
+}
+.samal-title p {
+  margin-top: 4px;
+  color: var(--sub);
+  font-size: 15px;
+}
+.samal-rows {
+  max-height: 440px;
+  overflow: auto;
+  margin-top: 14px;
+}
+.samal-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 4px;
+  border-top: 1px solid var(--line);
+}
+.samal-row > a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+.samal-row img {
+  width: 44px;
+  height: 55px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.samal-row > a span {
+  min-width: 0;
+}
+.samal-row b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+.samal-row > a:hover b {
+  color: var(--accent);
+}
+.samal-row small {
+  font-size: 13px;
+  color: var(--dim);
+}
+.samal-row > div {
+  display: grid;
+  grid-template-columns: repeat(4, 104px);
+  gap: 6px;
+}
+.samal-row button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 11px;
+  border-radius: 24px;
+  background: var(--column);
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 600;
+}
+.samal-row button:hover {
+  background: var(--wash);
+}
+.samal-row button[aria-pressed="true"] {
+  background: var(--success);
+  color: rgb(var(--green));
+}
+.samal-why {
+  max-width: 1060px;
+  margin: clamp(56px, 6vw, 96px) auto 24px;
+}
+.sky .samal-why h2 {
+  font-size: clamp(28px, 2.9vw, 46px);
+  line-height: 1.12;
+}
+.samal-why > p {
+  max-width: 68ch;
+  margin-top: 16px;
+  color: var(--sub);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.samal-rules {
+  margin-top: 28px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.samal-rules > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.samal-rules [role="columnheader"] {
+  color: var(--dim);
+  font-size: 14px;
+}
+.samal-rules b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+}
+.samal-why > .samal-note {
+  font-size: 15px;
+}
+@media (max-width: 1240px) {
+  .samal-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .samal-row {
+    flex-wrap: wrap;
+  }
+  .samal-row > a {
+    flex-basis: 100%;
+  }
+  .samal-row > div {
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1010px) {
+  .samal-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .samal-version {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .samal-image {
+    width: 72%;
+    margin: auto;
+  }
+  .samal-text {
+    flex: none;
+    min-height: 0;
+    max-height: 260px;
+  }
+  .samal-row button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 2px;
+    border-radius: 14px;
+    font-size: 12px;
+  }
+  .samal-rules > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .samal-rules > div:first-child {
+    display: none;
+  }
+}

@@ -1,7 +1,7 @@
 import { memo } from "react";
 
 import { useTypewriter } from "../../hooks/useTypewriter";
-import { labelClass } from "../../lib/labels";
+import { labelClass, labelName } from "../../lib/labels";
 import type { JiraIssue } from "../../types/api";
 import { Avatar, IssueTypeIcon, PriorityIcon } from "../icons";
 
@@ -38,7 +38,7 @@ export const IssueCard = memo(function IssueCard({ issue, active, onOpen, regist
         onDragStart(issue.key);
       }}
       onDragEnd={onDragEnd}
-      className={`group relative cursor-grab rounded-md bg-paper-card p-3 shadow-card transition-colors hover:bg-[#f7f8f9] active:cursor-grabbing ${
+      className={`group relative cursor-grab rounded-md bg-paper-card p-3 shadow-card transition-colors hover:bg-paper active:cursor-grabbing ${
         active ? "ring-2 ring-select/70" : ""
       }`}
       onClick={() => onOpen(issue.key)}
@@ -59,7 +59,7 @@ export const IssueCard = memo(function IssueCard({ issue, active, onOpen, regist
         <div className="mt-2 flex flex-wrap gap-1">
           {issue.labels.map((label) => (
             <span key={label} className={`lozenge ${labelClass(label)}`}>
-              {label}
+              {labelName(label)}
             </span>
           ))}
         </div>

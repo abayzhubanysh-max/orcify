@@ -1,66 +1,103 @@
+import { useState } from "react";
 import type { View } from "../../hooks/useHashRoute";
-import { BoardIcon, BoltIcon, DocIcon, ChartIcon, ImageIcon, OrcifyMark } from "../icons";
+import { BoltIcon, BoardIcon, ChartIcon, DocIcon, FlaskIcon, ImageIcon, SendIcon } from "../icons";
+import { HomeIcon, LOGO } from "./Brand";
+import { PrivacyBadge } from "../PrivacyBadge";
 
-const SECTIONS: { title: string; items: { view: View; label: string; hint: string; Icon: typeof BoardIcon }[] }[] = [
-  {
-    title: "Жоба",
-    items: [{ view: "board", label: "Jira · Тақта", hint: "Нені өзгерту, қосу, алып тастау", Icon: BoardIcon }],
-  },
-  {
-    title: "Агенттер",
-    items: [
-      { view: "posts", label: "Awesome Posts", hint: "Instagram посттары", Icon: ImageIcon },
-      { view: "finance", label: "Қаржы", hint: "Үзінділер, PDF, бюджеттер", Icon: ChartIcon },
-      { view: "legal", label: "Келісімшарттар", hint: "Хат-алмасудан келісімшарт", Icon: DocIcon },
-    ],
-  },
-  {
-    title: "Интеграциялар",
-    items: [{ view: "automations", label: "Автоматтандыру", hint: "Telegram-бот", Icon: BoltIcon }],
-  },
+export const pages = {
+  dashboard: { name: "Басқару панелі", Icon: HomeIcon },
+  home: { name: "ЖИ көмекшісі", Icon: BoltIcon },
+  board: { name: "Тапсырмалар", Icon: BoardIcon },
+  posts: { name: "Samal SMM", Icon: ImageIcon },
+  finance: { name: "Қаржы", Icon: ChartIcon },
+  lab: { name: "Зертхана", Icon: FlaskIcon },
+  legal: { name: "Келісімшарттар", Icon: DocIcon },
+  automations: { name: "Telegram-бот", Icon: SendIcon },
+};
+const groups: [string, View[]][] = [
+  ["Жұмыс кеңістігі", ["dashboard", "home", "board"]],
+  ["ЖИ құралдары", ["posts", "finance", "lab", "legal"]],
+  ["Байланыс", ["automations"]],
 ];
 
-/** Бүйірлік навигация (тар экрандарда — жоғарғы көлденең жолақ). Нүкте — терезеде агенттер жұмыс істеуде. */
-export function Sidebar({ view, onNavigate, running }: { view: View; onNavigate: (v: View) => void; running: Record<View, boolean> }) {
+export function Navigation({ view, running }: { view: View; running: Record<View, boolean> }) {
+  const [expanded, setExpanded] = useState(false);
   return (
-    <aside className="border-b border-paper-line bg-paper md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
-      <div className="flex items-center gap-2.5 px-4 py-3 md:py-5">
-        <OrcifyMark className="h-8 w-8 shrink-0" />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink">Orcify</p>
-          <p className="truncate text-xs text-ink-mute">Жергілікті ЖИ-агенттер</p>
-        </div>
+    <aside
+      className="rail"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          setExpanded(false);
+          document.getElementById("menu-toggle")?.focus();
+        }
+      }}
+    >
+      <div className="rail-top">
+        <button
+          id="menu-toggle"
+          aria-controls="page-nav"
+          aria-expanded={expanded}
+          aria-label="Мәзір"
+          onClick={() => setExpanded((v) => !v)}
+          type="button"
+        >
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            aria-hidden
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d={expanded ? "M5 5l14 14M5 19L19 5" : "M3 5h18M3 12h18M3 19h18"} />
+          </svg>
+        </button>
+        <a onClick={() => setExpanded(false)} href="#/" className="wordmark" aria-label="Orcify басты беті">
+          <img src={LOGO} alt="" />
+          Orcify
+        </a>
       </div>
-      <nav aria-label="Бөлімдер" className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:pb-4">
-        {SECTIONS.map((section) => (
-          <div key={section.title} className="contents md:block">
-            <p className="hidden px-2 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-mute md:block">{section.title}</p>
-            {section.items.map(({ view: v, label, hint, Icon }) => {
-              const current = v === view;
+      <nav id="page-nav" data-expanded={expanded} aria-label="Бөлімдер">
+        {groups.map(([title, items]) => (
+          <div key={title}>
+            <p>{title}</p>
+            {items.map((key) => {
+              const { name, Icon } = pages[key];
               return (
-                <button
-                  key={v}
-                  type="button"
+                <a
+                  key={key}
+                  onClick={() => setExpanded(false)}
                   data-swarm-target
-                  onClick={() => onNavigate(v)}
-                  aria-current={current ? "page" : undefined}
-                  className={`relative flex w-full shrink-0 items-center gap-3 rounded-[3px] px-2.5 py-2 text-left text-sm md:mb-0.5 ${
-                    current ? "bg-brand-soft font-medium text-brand" : "text-ink-soft hover:bg-paper-col hover:text-ink"
-                  }`}
+                  href={"#/" + key}
+                  aria-current={view === key ? "page" : undefined}
                 >
-                  {current && <span className="absolute inset-y-1.5 left-0 hidden w-[3px] rounded-r bg-brand md:block" aria-hidden />}
                   <Icon className="h-5 w-5 shrink-0" />
-                  <span className="min-w-0">
-                    <span className="block whitespace-nowrap">{label}</span>
-                    <span className="hidden text-xs font-normal text-ink-mute md:block">{hint}</span>
-                  </span>
-                  {running[v] && <span className="ml-auto h-2 w-2 shrink-0 animate-pulse rounded-full bg-select" title="Агенттер жұмыс істеуде" />}
-                </button>
+                  {name}
+                  {running[key] && <i className="running" aria-label="Орындалуда" />}
+                </a>
               );
             })}
           </div>
         ))}
       </nav>
+      <div className="model-info">
+        <PrivacyBadge />
+      </div>
     </aside>
+  );
+}
+
+export function DeliveryLink({ auto }: { auto: boolean | null }) {
+  return (
+    <a href="#/automations" className="delivery" title="Telegram баптауларын ашу">
+      <SendIcon className="h-4 w-4" />
+      <span>
+        Telegram
+        <span className="delivery-detail">{auto === null ? " · Күйі белгісіз" : " · Автоматты жіберу"}</span>
+      </span>
+      {auto !== null && <strong className={auto ? "positive" : ""}>{auto ? "Қосулы" : "Өшірулі"}</strong>}
+    </a>
   );
 }

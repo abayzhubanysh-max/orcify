@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { openStream } from "../lib/api";
 import { isProgressEvent, TERMINAL_STATUSES, type ProgressEvent } from "../types/api";
 
 export type SSEState = "idle" | "connecting" | "open" | "closed" | "error";
@@ -35,7 +36,7 @@ export function useSSE(url: string | null, eventName = "progress"): UseSSEResult
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [state, setState] = useState<SSEState>("idle");
   const [error, setError] = useState<string | null>(null);
-  const sourceRef = useRef<EventSource | null>(null);
+  const sourceRef = useRef<ReturnType<typeof openStream> | null>(null);
 
   const close = useCallback(() => {
     sourceRef.current?.close();
@@ -54,7 +55,7 @@ export function useSSE(url: string | null, eventName = "progress"): UseSSEResult
     setStartedAt(performance.now());
 
     let finished = false;
-    let source: EventSource | null = null;
+    let source: ReturnType<typeof openStream> | null = null;
 
     const onProgress = (message: MessageEvent<string>) => {
       let parsed: unknown;
@@ -75,7 +76,7 @@ export function useSSE(url: string | null, eventName = "progress"): UseSSEResult
     };
 
     const timer = window.setTimeout(() => {
-      source = new EventSource(url);
+      source = openStream(url);
       sourceRef.current = source;
       source.onopen = () => setState("open");
       source.addEventListener(eventName, onProgress as EventListener);

@@ -18,6 +18,7 @@ from app.api import (
     routes_finance,
     routes_health,
     routes_jira,
+    routes_lab,
     routes_legal,
     routes_posts,
     routes_tasks,
@@ -27,12 +28,14 @@ from app.channels.telegram import TelegramBot
 from app.config import Settings, get_settings
 from app.core.doc_engine import DocEngine
 from app.core.document_store import DocumentStore
+from app.core.experiments import ExperimentStore
 from app.core.finance_pdf import FinancePdfRenderer
 from app.core.finance_service import FinanceService
 from app.core.finance_store import BudgetStore, ReportStore
 from app.core.hr_service import HrService
 from app.core.jira_store import JiraStore
 from app.core.jira_tracker import JiraTracker
+from app.core.lab_service import LabService
 from app.core.legal_service import LegalService
 from app.core.llm_client import LLMClient, build_http_client
 from app.core.logger import configure_logging
@@ -41,6 +44,7 @@ from app.core.post_renderer import PostRenderer
 from app.core.post_store import PostStore
 from app.core.prompts import PromptLoader
 from app.core.router import IntentRouter
+from app.core.scenario_service import ScenarioService
 from app.core.smm_service import SmmService
 from app.core.task_store import TaskStore
 from app.mcp.manager import MCPServerManager, build_default_manager
@@ -92,6 +96,9 @@ def create_app(
         app.state.post_renderer = renderer
         app.state.reports = reports
         app.state.budgets = budgets
+        app.state.lab = LabService(llm, prompts)
+        app.state.experiments = ExperimentStore(settings.lab_experiments_path)
+        app.state.scenarios = ScenarioService(llm, prompts)
         app.state.pipeline = pipeline
         app.state.task_store = TaskStore(ttl_s=settings.task_ttl_s)
 
@@ -125,6 +132,7 @@ def create_app(
     app.include_router(routes_posts.router)
     app.include_router(routes_telegram.router)
     app.include_router(routes_finance.router)
+    app.include_router(routes_lab.router)
     return app
 
 

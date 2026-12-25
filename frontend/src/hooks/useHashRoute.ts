@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type View = "board" | "posts" | "finance" | "legal" | "automations";
-const VIEWS: readonly View[] = ["board", "posts", "finance", "legal", "automations"];
+export type View = "dashboard" | "home" | "board" | "posts" | "finance" | "lab" | "legal" | "automations";
+const VIEWS: readonly View[] = ["dashboard", "home", "board", "posts", "finance", "lab", "legal", "automations"];
 
 export interface Route {
   view: View;
@@ -9,9 +9,9 @@ export interface Route {
   params: URLSearchParams;
 }
 
-function parse(hash: string): Route {
+export function parse(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#\/?/, "").split("?");
-  const view = (VIEWS as readonly string[]).includes(path) ? (path as View) : "board";
+  const view = (VIEWS as readonly string[]).includes(path) ? (path as View) : "home";
   return { view, params: new URLSearchParams(query) };
 }
 
@@ -32,10 +32,10 @@ export function useHashRoute(): [Route, (view: View, params?: Record<string, str
 
 /** Jira карточкасынан домен терезесіндегі нәтижеге сілтеме. */
 export function resultLink(url: string): { view: View; params: Record<string, string>; label: string } | null {
-  const post = /\/api\/posts\/([0-9a-f]{32})\.png$/.exec(url)?.[1];
-  if (post) return { view: "posts", params: { post }, label: "Awesome Posts-та ашу" };
-  const report = /\/api\/finance\/reports\/([0-9a-f]{32})\.pdf$/.exec(url)?.[1];
+  const post = /\/posts\/([0-9a-f]{32})\.(?:png|jpg)$/.exec(url)?.[1];
+  if (post) return { view: "posts", params: { post }, label: "Samal-да ашу" };
+  const report = /\/reports\/([0-9a-f]{32})\.pdf$/.exec(url)?.[1];
   if (report) return { view: "finance", params: { report }, label: "Қаржыдан ашу" };
-  if (url.startsWith("/api/documents/")) return { view: "legal", params: {}, label: "Келісімшарттардан ашу" };
+  if (/^\/(?:api|demo)\/documents\//.test(url)) return { view: "legal", params: {}, label: "Келісімшарттардан ашу" };
   return null;
 }

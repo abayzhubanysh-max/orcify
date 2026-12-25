@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { resultLink, type View } from "../../hooks/useHashRoute";
-import { labelClass } from "../../lib/labels";
+import { dateTime } from "../../lib/format";
+import { labelClass, labelName } from "../../lib/labels";
 import type { BoardColumn, IssuePriority, IssueStatus, IssueType, IssueUpdate, JiraIssue } from "../../types/api";
 import { CloseIcon, IssueTypeIcon, PRIORITY_LABEL, TYPE_LABEL } from "../icons";
 
@@ -23,10 +24,6 @@ const STATUS_STYLE: Record<IssueStatus, string> = {
 };
 
 const field = "w-full rounded-[3px] border-2 border-transparent bg-transparent px-2 py-1 text-sm outline-none hover:bg-paper-col focus:border-brand focus:bg-white";
-
-function dateTime(iso: string): string {
-  return new Date(iso).toLocaleString("kk-KZ", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-}
 
 /** Тапсырма карточкасы: бәрі орнында өңделеді (тақырып, сипаттама, мәртебе, түрі, басымдық, белгілер…). */
 export function IssueModal({ issue, columns, onClose, onOpen, onUpdate, onDelete, onNavigate }: Props) {
@@ -199,10 +196,10 @@ export function IssueModal({ issue, columns, onClose, onOpen, onUpdate, onDelete
                       type="button"
                       onClick={() => void save({ labels: issue.labels.filter((x) => x !== l) })}
                       className={`lozenge ${labelClass(l)} hover:opacity-70`}
-                      aria-label={`${l} белгісін алып тастау`}
+                      aria-label={`${labelName(l)} белгісін алып тастау`}
                       title="Белгіні алып тастау"
                     >
-                      {l} ✕
+                      {labelName(l)} ✕
                     </button>
                   ))}
                   {issue.labels.length < 6 && (

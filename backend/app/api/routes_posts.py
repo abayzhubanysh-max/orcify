@@ -28,6 +28,38 @@ PREVIEW_COPY: dict[PostTemplate, dict[str, str | None]] = {
     PostTemplate.SUMMIT: {"kicker": "Orcify құндылықтары", "headline": "Клиент деректері",
                           "headline_accent": "құрылғыдан шықпайды",
                           "subtitle": "Коммерциялық құпияны сеніп тапсыруға болатын ЖИ", "cta": None},
+    PostTemplate.DALA: {"kicker": "Ашылды", "headline": "Жаңа кофехана", "headline_accent": "енді сіздің ауданда",
+        "subtitle": "Таңғы сағат 8-ден бастап күтеміз", "cta": "Мекенжайды көру"},
+    PostTemplate.SHANYRAQ: {"kicker": "Құттықтаймыз", "headline": "Наурыз мейрамы", "headline_accent": "құтты болсын",
+        "subtitle": "Әр шаңыраққа береке мен амандық тілейміз", "cta": None},
+    PostTemplate.DASTARQAN: {"kicker": "Мәзірде жаңа", "headline": "Балқарағайлы", "headline_accent": "раф кофе",
+        "subtitle": "Жылы бауырсақпен бірге дәмі ерекше", "cta": "Дәмін көру"},
+    PostTemplate.BAGA: {"kicker": "−30%", "headline": "Барлық", "headline_accent": "кофеге",
+        "subtitle": "Тек осы демалыс күндері", "cta": "Тапсырыс беру"},
+    PostTemplate.SHAQYRU: {"kicker": "12 қаңтар, сағат 18:00", "headline": "Латте-арт", "headline_accent": "шеберлік сабағы",
+        "subtitle": "Бариста болып көргіңіз келсе, бір кеш жеткілікті", "cta": "Орын алу"},
+    PostTemplate.JAZBA: {"kicker": "Пайдалы кеңес", "headline": "Кофені үйде", "headline_accent": "қалай сақтау керек",
+        "subtitle": "Ауа кірмейтін ыдысқа салып, күн түспейтін жерге қойыңыз", "cta": None},
+    PostTemplate.PIKIR: {"kicker": "Тұрақты клиентіміз", "headline": "Таңым осы", "headline_accent": "кофеханадан басталады",
+        "subtitle": "Мұнда мені атымнан таниды және сүйікті кофемді біледі", "cta": None},
+    PostTemplate.MAMAN: {"kicker": "Жұмысқа шақырамыз", "headline": "Бариста", "headline_accent": "іздейміз",
+        "subtitle": "Тәжірибе міндетті емес, өзіміз үйретеміз", "cta": "Өтінім жіберу"},
+    PostTemplate.JETISTIK: {"kicker": "1 000", "headline": "кесе кофе", "headline_accent": "бір айда",
+        "subtitle": "Бізді таңдағаныңызға рақмет", "cta": "Бізбен бірге болу"},
+    PostTemplate.QYS: {"kicker": "Жаңа жылға дейін", "headline": "Қысқы мәзір", "headline_accent": "басталды",
+        "subtitle": "Зімбірлі шай мен ыстық шоколад сізді күтеді", "cta": "Мәзірді көру"},
+    PostTemplate.SYILYQ: {"kicker": "Ұтыс ойыны", "headline": "Бір айға", "headline_accent": "тегін кофе",
+        "subtitle": "Жазбаға пікір қалдырып, ойынға қатысыңыз", "cta": "Қатысу"},
+    PostTemplate.SAGAT: {"kicker": "Жұмыс уақыты", "headline": "Енді ерте", "headline_accent": "ашыламыз",
+        "subtitle": "Дүйсенбіден бастап таңғы сағат 7-ден күтеміз", "cta": None},
+    PostTemplate.JETKIZU: {"kicker": "Қала ішінде", "headline": "Кофені үйге", "headline_accent": "жеткіземіз",
+        "subtitle": "Тапсырысты Telegram арқылы қабылдаймыз", "cta": "Тапсырыс беру"},
+    PostTemplate.GUL: {"kicker": "Көктемгі ұсыныс", "headline": "Өзіңізге", "headline_accent": "уақыт бөліңіз",
+        "subtitle": "Сұлулық салонына алдын ала жазылыңыз", "cta": "Жазылу"},
+    PostTemplate.SALYSTYRU: {"kicker": "Бұрын", "headline": "Есепке екі күн", "headline_accent": "бес минут",
+        "subtitle": "Қазір есепті Orcify дайындайды", "cta": "Байқап көру"},
+    PostTemplate.SABAQ: {"kicker": "Жаңа топ", "headline": "Ағылшын тілі", "headline_accent": "нөлден бастап",
+        "subtitle": "Сабақ аптасына үш рет, кешкі уақытта", "cta": "Орын алу"},
 }
 _previews: dict[PostTemplate, bytes] = {}
 
@@ -50,8 +82,10 @@ async def templates() -> list[TemplateInfo]:
 @router.get("/templates/{template}/background")
 async def template_background(
     template: PostTemplate, renderer: Annotated[PostRenderer, Depends(get_post_renderer)]
-) -> FileResponse:
+) -> Response:
     path = renderer.background_path(template)
+    if path is None:
+        return Response(await asyncio.to_thread(renderer.background_png, template), media_type="image/png", headers=CACHE)
     if not path.is_file():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="background missing")
     return FileResponse(path, media_type="image/jpeg", headers=CACHE)

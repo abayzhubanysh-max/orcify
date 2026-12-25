@@ -9,6 +9,22 @@ const TEMPLATE_TITLE: Record<RenderedPost["template"], string> = {
   cosmos: "Cosmos",
   neon: "Neon",
   summit: "Summit",
+  dala: "Дала",
+  shanyraq: "Шаңырақ",
+  dastarqan: "Дастарқан",
+  baga: "Баға",
+  shaqyru: "Шақыру",
+  jazba: "Жазба",
+  pikir: "Пікір",
+  maman: "Маман",
+  jetistik: "Жетістік",
+  qys: "Қыс",
+  syilyq: "Сыйлық",
+  sagat: "Сағат",
+  jetkizu: "Жеткізу",
+  gul: "Гүл",
+  salystyru: "Салыстыру",
+  sabaq: "Сабақ",
 };
 
 /** Дайын Instagram-пост: 1080×1350 сурет, жазба, хэштегтер, жүктеу және Telegram-ға жіберу. */

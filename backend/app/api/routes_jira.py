@@ -6,7 +6,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
-from app.api.deps import get_jira_store
+from app.api.deps import get_jira_store, get_telegram_bot
+from app.channels.telegram import TelegramBot
 from app.core.jira_store import IssueNotFoundError, JiraStore
 from app.schemas.jira import ClearBoardRequest, IssueStatus, ClearBoardResponse, IssueCreate, IssueUpdate, JiraBoard, JiraIssue
 
@@ -20,8 +21,14 @@ async def board(store: Annotated[JiraStore, Depends(get_jira_store)]) -> JiraBoa
 
 
 @router.post("/issues", response_model=JiraIssue, status_code=status.HTTP_201_CREATED)
-async def create_issue(body: IssueCreate, store: Annotated[JiraStore, Depends(get_jira_store)]) -> JiraIssue:
-    return store.create(body)
+async def create_issue(
+    body: IssueCreate, store: Annotated[JiraStore, Depends(get_jira_store)],
+    bot: Annotated[TelegramBot | None, Depends(get_telegram_bot)],
+) -> JiraIssue:
+    issue = store.create(body)
+    if bot:
+        bot.site_result(issue)
+    return issue
 
 
 @router.patch("/issues/{key}", response_model=JiraIssue)

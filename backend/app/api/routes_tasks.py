@@ -16,7 +16,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 
-from app.api.deps import get_pipeline, get_task_store
+from app.api.deps import get_pipeline, get_task_store, get_telegram_bot
+from app.channels.telegram import TelegramBot
+from app.schemas.sse import TaskStatus
 from app.core.logger import get_logger, payload_hash
 from app.core.pipeline import TaskPipeline
 from app.core.task_store import TaskStore
@@ -47,6 +49,7 @@ async def stream_task_events(
     task_id: UUID,
     store: Annotated[TaskStore, Depends(get_task_store)],
     pipeline: Annotated[TaskPipeline, Depends(get_pipeline)],
+    bot: Annotated[TelegramBot | None, Depends(get_telegram_bot)],
 ) -> StreamingResponse:
     request = store.pop(task_id)
     if request is None:
@@ -54,6 +57,8 @@ async def stream_task_events(
 
     async def events() -> AsyncIterator[str]:
         async for event in pipeline.run(task_id, request):
+            if bot and event.status is TaskStatus.COMPLETED and event.result:
+                bot.site_result(event.result)
             yield event.to_sse()
 
     return StreamingResponse(events(), media_type="text/event-stream", headers=SSE_HEADERS)

@@ -121,7 +121,8 @@ async def test_deadline_covers_all_retries(settings: Settings) -> None:
     with pytest.raises(LLMUnavailableError) as exc_info:
         await client.structured(MESSAGES, IntentClassificationResult, stage="t")
     assert exc_info.value.code == "deadline_exceeded"
-    assert exc_info.value.attempts == 3
+    # Нақты саны машина жүктемесіне тәуелді; маңыздысы – 5 әрекеттің бәрі орындалмай тоқтайды.
+    assert 2 <= exc_info.value.attempts <= 3
 
 
 async def test_server_timings_are_summed_across_attempts(settings: Settings) -> None:

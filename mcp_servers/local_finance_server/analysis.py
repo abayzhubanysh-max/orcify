@@ -90,6 +90,25 @@ class MonthComparison(BaseModel):
     categories: list[CategoryChange]
 
 
+class MonthDetail(BaseModel):
+    """Толық айдың құрамы: «Зертхана» агенттеріне арналған агрегаттар."""
+
+    month: str
+    income: float
+    expense: float
+    payments: int
+    income_by: list[CounterpartyTotal]
+    expense_by: list[CategoryTotal]
+
+
+class DailyIncome(BaseModel):
+    """Толық айлардағы күндік түсім: эксперимент ұзақтығын есептеу негізі."""
+
+    mean: float
+    sd: float
+    days: int
+
+
 class FinanceMetrics(BaseModel):
     rows: int
     period_start: date
@@ -116,6 +135,9 @@ class FinanceMetrics(BaseModel):
     # Соңғы толық айдағы санаттар бойынша шығыстар — бюджеттерді тексеру негізі.
     budget_month: str | None = None
     last_month_by_category: list[CategoryTotal] = Field(default_factory=list)
+    # «Зертхана» негізі: тек толық айлар, шикі транзакциясыз.
+    history: list[MonthDetail] = Field(default_factory=list)
+    daily_income: DailyIncome | None = None
 
 
 class FinanceInputError(ValueError):
@@ -288,6 +310,57 @@ def _month_over_month(months: pd.DataFrame, complete: list[MonthlyFlow]) -> Mont
     )
 
 
+HISTORY_MONTHS: Final = 24
+OTHER: Final = "Басқалар"
+
+
+def _history(months: pd.DataFrame, complete: list[MonthlyFlow]) -> list[MonthDetail]:
+    """Айлардың құрамы. Атаулар барлық айға ортақ таңдалады, сондықтан айларды салыстыруға болады."""
+
+    def grouped(column: str, sign: int, keep: int) -> pd.Series:
+        rows = months[months["amount"] * sign > 0]
+        names = rows[column] if column in rows else pd.Series(OTHER, index=rows.index)
+        top = rows["amount"].abs().groupby(names).sum().nlargest(keep).index
+        return rows.assign(name=names.where(names.isin(top), OTHER)).groupby(["month", "name"])["amount"].agg(["sum", "count"])
+
+    income, expense = grouped("counterparty", 1, 20), grouped("category", -1, 15)
+    details = []
+    for flow in complete[-HISTORY_MONTHS:]:
+        got = income.loc[flow.month] if flow.month in income.index.get_level_values(0) else income.iloc[0:0]
+        spent = expense.loc[flow.month] if flow.month in expense.index.get_level_values(0) else expense.iloc[0:0]
+        details.append(
+            MonthDetail(
+                month=flow.month,
+                income=flow.income,
+                expense=flow.expense,
+                payments=int(got["count"].sum()),
+                income_by=[
+                    CounterpartyTotal(name=str(k), amount=_r(r["sum"]), count=int(r["count"])) for k, r in got.iterrows()
+                ],
+                expense_by=[
+                    CategoryTotal(
+                        category=str(k), amount=_r(-r["sum"]), share=round(-float(r["sum"]) / flow.expense, 4)
+                    )
+                    for k, r in spent.iterrows()
+                ],
+            )
+        )
+    return details
+
+
+def _daily_income(df: pd.DataFrame, complete: list[MonthlyFlow]) -> DailyIncome | None:
+    if not complete:
+        return None
+    start = max(df["date"].iloc[0].normalize(), pd.Timestamp(complete[0].month + "-01"))
+    end = pd.Timestamp(complete[-1].month + "-01") + pd.offsets.MonthEnd(0)
+    income = df[df["amount"] > 0].groupby(df["date"].dt.normalize())["amount"].sum()
+    # Түсімсіз күн — нөл, бос орын емес.
+    daily = income.reindex(pd.date_range(start, end), fill_value=0.0)
+    if len(daily) < 14:
+        return None
+    return DailyIncome(mean=_r(daily.mean()), sd=_r(daily.std(ddof=1)), days=len(daily))
+
+
 def analyze_csv(csv_text: str, opening_balance: float = 0.0) -> FinanceMetrics:
     if not csv_text.strip():
         raise FinanceInputError("empty_csv")
@@ -386,4 +459,6 @@ def analyze_csv(csv_text: str, opening_balance: float = 0.0) -> FinanceMetrics:
         month_over_month=_month_over_month(months, complete),
         budget_month=budget_month,
         last_month_by_category=last_month_by_category,
+        history=_history(months, complete),
+        daily_income=_daily_income(df, complete),
     )

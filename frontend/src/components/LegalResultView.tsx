@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
-import { api, ApiError } from "../lib/api";
+import { api } from "../lib/api";
+import { ApiError, DemoLimit } from "../lib/errors";
 import { formatAmount, formatBytes, formatDate } from "../lib/format";
 import { isValidKzId } from "../lib/kzId";
 import type { ContractData, ContractEntities, ContractField, Currency, DocumentInfo, LegalResult } from "../types/api";
@@ -155,7 +156,7 @@ function CorrectionForm({ result, onRendered }: { result: LegalResult; onRendere
         }
         setServerErrors(next);
       } else {
-        setFailure("Құжатты жасау мүмкін болмады. Бэкенд іске қосылғанын тексеріңіз.");
+        setFailure(err instanceof DemoLimit ? err.message : "Құжатты жасау мүмкін болмады. Бэкенд іске қосылғанын тексеріңіз.");
       }
     } finally {
       setSubmitting(false);

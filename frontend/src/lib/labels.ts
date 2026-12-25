@@ -22,6 +22,8 @@ const PALETTE = [
   "bg-[#fdd0ec] text-[#943d73]",
 ];
 
+export const labelName = (label: string) => label.toUpperCase() === "AWESOME POSTS" ? "Samal SMM" : label;
+
 export function labelClass(label: string): string {
   const known = KNOWN[label.toUpperCase()];
   if (known) return known;

@@ -51,8 +51,7 @@ class LegalService:
         messages = [ChatMessage(role="system", content=system), ChatMessage(role="user", content=text)]
         return await self._llm.structured(messages, ContractEntitiesSchema, stage="extracting_entities")
 
-    @staticmethod
-    def validate(entities: ContractEntitiesSchema) -> ContractValidation:
+    def validate(self, entities: ContractEntitiesSchema) -> ContractValidation:
         missing = entities.missing_fields()
         try:
             contract = ContractData.from_extraction(entities)
@@ -60,6 +59,9 @@ class LegalService:
             failed = {str(err["loc"][0]) for err in exc.errors() if err["loc"]}
             invalid = sorted(failed - set(missing))
             return ContractValidation(contract=None, missing_fields=missing, invalid_fields=invalid)
+        # Жылсыз күнді модель кейде өткен жылға жатқызады: ондай мерзімді пайдаланушы түзетеді.
+        if contract.deadline_date < self.today():
+            return ContractValidation(contract=None, missing_fields=[], invalid_fields=["deadline_date"])
         return ContractValidation(contract=contract, missing_fields=[], invalid_fields=[])
 
     def render(self, contract: ContractData) -> DocumentInfo:

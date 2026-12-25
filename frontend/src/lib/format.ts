@@ -11,23 +11,44 @@ export function formatAmount(amount: string | null, currency: Currency | null): 
   return currency ? `${text} ${CURRENCY_LABEL[currency]}` : text;
 }
 
+// Кейбір браузерлер айдың орнына «M12» деп көрсетеді.
+const months = [
+  "қаңтар",
+  "ақпан",
+  "наурыз",
+  "сәуір",
+  "мамыр",
+  "маусым",
+  "шілде",
+  "тамыз",
+  "қыркүйек",
+  "қазан",
+  "қараша",
+  "желтоқсан",
+];
+export function dateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return d.getDate() + " " + months[d.getMonth()] + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
 export function formatDate(iso: string | null): string {
   if (iso === null) return "—";
   const d = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString("kk-KZ", { day: "numeric", month: "long", year: "numeric" });
+  return Number.isNaN(d.getTime()) ? iso : d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
 }
 
+// Chrome-да kk-KZ деректері жоқ, ол үтірге ауысады; ru-RU қазақша жазумен бірдей: 250 000,5.
 export function formatMoney(value: number, compact = false): string {
   if (compact && Math.abs(value) >= 1_000_000) {
-    return `${(value / 1_000_000).toLocaleString("kk-KZ", { maximumFractionDigits: 1 })} млн ₸`;
+    return `${(value / 1_000_000).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} млн ₸`;
   }
-  return `${Math.round(value).toLocaleString("kk-KZ")} ₸`;
+  return `${Math.round(value).toLocaleString("ru-RU")} ₸`;
 }
 
 export function formatPercent(share: number): string {
-  return `${(share * 100).toLocaleString("kk-KZ", { maximumFractionDigits: 1 })}%`;
+  return `${(share * 100).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}%`;
 }
 
 export function formatBytes(size: number): string {
