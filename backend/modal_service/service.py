@@ -32,7 +32,7 @@ LLAMA = {
 GPU = "A10"
 SLOTS = 4  # қатар жауап беретін сұраныс саны; әрқайсысының контексті 8192
 IDLE_S = 120
-# Күн сайын 35 минут карта + тәулік бойы оянып тұрған шлюз = айына ең көбі ~32 $, оның 30 $-ын Modal тегін береді.
+# Күн сайын 35 минут карта + тәулік бойы оянып тұрған шлюз = айына ең көбі ~28 $, Modal-дың тегін 30 $-ынан аз.
 DAILY_GPU_S = 2100
 ORIGINS = ["https://orcify.vercel.app", "http://localhost:4173", "http://127.0.0.1:4173"]
 URL = "http://127.0.0.1:8080"
@@ -137,7 +137,7 @@ class Gemma:
         self.process.terminate()
 
 
-@app.function(image=site_image, cpu=0.25, memory=512, max_containers=1, scaledown_window=60, timeout=300)
+@app.function(image=site_image, cpu=0.125, memory=512, max_containers=1, scaledown_window=60, timeout=300)
 @modal.concurrent(max_inputs=20)
 @modal.asgi_app()
 def site():
