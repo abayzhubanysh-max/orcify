@@ -41,3 +41,12 @@ class LiveFile(BaseModel):
     url: str
     media_type: Literal["image/png"] = "image/png"
     data: str
+
+
+class PublicBotStatus(BaseModel):
+    """Жария боттың байланысы (``app/cloud/telegram.py``). Токені ешқашан қайтарылмайды."""
+
+    username: str | None = None
+    connected: bool = False
+    waiting: int = 0
+    error: str | None = None

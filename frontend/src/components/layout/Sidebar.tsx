@@ -3,6 +3,7 @@ import type { View } from "../../hooks/useHashRoute";
 import { BoltIcon, BoardIcon, ChartIcon, DocIcon, FlaskIcon, ImageIcon, SendIcon } from "../icons";
 import { HomeIcon, LOGO } from "./Brand";
 import { PrivacyBadge } from "../PrivacyBadge";
+import { LIVE_BOT } from "../../demo/live";
 
 export const pages = {
   dashboard: { name: "Басқару панелі", Icon: HomeIcon },
@@ -90,6 +91,15 @@ export function Navigation({ view, running }: { view: View; running: Record<View
 }
 
 export function DeliveryLink({ auto }: { auto: boolean | null }) {
+  if (LIVE_BOT)
+    return (
+      <a href={"https://t.me/" + LIVE_BOT} target="_blank" rel="noreferrer" className="delivery" title="Ботты Telegram-да ашу">
+        <SendIcon className="h-4 w-4" />
+        <span>
+          Telegram<span className="delivery-detail"> · @{LIVE_BOT}</span>
+        </span>
+      </a>
+    );
   return (
     <a href="#/automations" className="delivery" title="Telegram баптауларын ашу">
       <SendIcon className="h-4 w-4" />

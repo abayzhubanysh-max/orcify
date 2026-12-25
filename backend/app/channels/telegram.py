@@ -34,7 +34,7 @@ from app.core.document_store import DocumentStore
 from app.core.finance_store import ReportStore
 from app.core.jira_store import COLUMNS, JiraStore
 from app.core.logger import get_logger
-from app.core.pipeline import TaskPipeline
+from app.core.pipeline import TaskRunner
 from app.core.post_store import PostStore
 from app.schemas.jira import JiraIssue
 from app.schemas.legal import DocumentInfo, LegalOutcome
@@ -104,11 +104,15 @@ class ChatRegistry:
 
 
 class TelegramBot:
+    # Жария бот (app/cloud/telegram.py) осы екеуін ауыстырады: оның моделі бұлтта, ал ортақ тақтасы жоқ.
+    started_text = "⏳ Orcify тапсырманы қабылдады — агенттер жергілікті жұмыс істеуде"
+    board_footer = True
+
     def __init__(
         self,
         settings: Settings,
         http: httpx.AsyncClient,
-        pipeline: TaskPipeline,
+        pipeline: TaskRunner,
         posts: PostStore,
         documents: DocumentStore,
         jira: JiraStore,
@@ -316,7 +320,7 @@ class TelegramBot:
 
     async def _run_task(self, chat_id: int, request: TaskCreateRequest) -> None:
         started = time.monotonic()
-        header = "⏳ Orcify тапсырманы қабылдады — агенттер жергілікті жұмыс істеуде"
+        header = self.started_text
         status_message = await self.send_message(chat_id, header)
         lines: list[str] = []
         final: ProgressEvent | None = None
@@ -346,7 +350,7 @@ class TelegramBot:
             log.info("telegram_task", stage="task", status=final.status, latency_ms=round(seconds * 1000))
             return
 
-        footer = f"\n\n📋 {issue_key} карточкасы Orcify Jira тақтасында" if issue_key else ""
+        footer = f"\n\n📋 {issue_key} карточкасы Orcify Jira тақтасында" if issue_key and self.board_footer else ""
         await self._deliver(chat_id, final, footer)
         self._status.completed_runs += 1
         log.info("telegram_task", stage="task", status=final.status, latency_ms=round(seconds * 1000))

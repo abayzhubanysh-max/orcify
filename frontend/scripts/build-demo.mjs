@@ -5,7 +5,10 @@ import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs
 if (!existsSync("public-demo/demo/data.json")) throw new Error("Алдымен backend/scripts/record_demo.py іске қосыңыз");
 // LIVE_URL=https://….modal.run — келушінің өз мәтініне видеокартадағы Gemma жауап береді (backend/modal_service).
 const live = process.env.LIVE_URL ? new URL(process.env.LIVE_URL).origin : "";
-const env = { ...process.env, VITE_DEMO: "1", VITE_LIVE_URL: live };
+// LIVE_BOT=orcify_ai_bot — жария Telegram-боттың аты (backend/modal_service/connect_bot.py қосады).
+const bot = (process.env.LIVE_BOT ?? "").replace(/^@/, "");
+if (bot && !/^[A-Za-z0-9_]{5,32}$/.test(bot)) throw new Error("LIVE_BOT — Telegram-боттың аты болуы керек");
+const env = { ...process.env, VITE_DEMO: "1", VITE_LIVE_URL: live, VITE_LIVE_BOT: bot };
 execSync("npx tsc -b && npx vite build --outDir dist-demo --emptyOutDir", { stdio: "inherit", env });
 cpSync("public-demo", "dist-demo", { recursive: true });
 // Сайт қолданбайтын ауыр файлдар жарияланбайды.

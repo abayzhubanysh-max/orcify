@@ -5,7 +5,10 @@
 
 backend папкасынан (Modal бөлек орнатылады: pip install modal, modal setup):
     modal run modal_service/service.py::fetch_model      # салмақтар, бір рет
+    modal secret create orcify-telegram TELEGRAM_BOT_API_KEY=   # ботсыз нұсқа үшін бос құпия, бір рет
     modal deploy modal_service/service.py                # жариялау
+    python modal_service/connect_bot.py                  # жария Telegram-ботты қосу (терезе ашылады)
+    modal run modal_service/service.py::bot              # боттың байланысын тексеру
     modal app stop orcify                                # толық тоқтату
 """
 
@@ -32,7 +35,7 @@ LLAMA = {
 GPU = "A10"
 SLOTS = 4  # қатар жауап беретін сұраныс саны; әрқайсысының контексті 8192
 IDLE_S = 120
-# Күн сайын 35 минут карта + тәулік бойы оянып тұрған шлюз = айына ең көбі ~28 $, Modal-дың тегін 30 $-ынан аз.
+# Күніне 35 минут карта + тәулік бойы оянып тұрған шлюз = айына ең көбі ~28 $, Modal-дың тегін 30 $-ынан аз.
 DAILY_GPU_S = 2100
 ORIGINS = ["https://orcify.vercel.app", "http://localhost:4173", "http://127.0.0.1:4173"]
 URL = "http://127.0.0.1:8080"
@@ -40,6 +43,7 @@ URL = "http://127.0.0.1:8080"
 app = modal.App("orcify")
 weights = modal.Volume.from_name("orcify-weights", create_if_missing=True)
 usage = modal.Dict.from_name("orcify-gpu-usage", create_if_missing=True)
+telegram = modal.Secret.from_name("orcify-telegram", required_keys=["TELEGRAM_BOT_API_KEY"])
 
 gemma_image = (
     modal.Image.from_registry("ubuntu:24.04", add_python="3.12")
@@ -137,7 +141,22 @@ class Gemma:
         self.process.terminate()
 
 
-@app.function(image=site_image, cpu=0.125, memory=512, max_containers=1, scaledown_window=60, timeout=300)
+@app.function(image=site_image, secrets=[telegram], timeout=120)
+async def bot() -> str:
+    """Жария ботты сайт шлюзіне байлайды және күйін қайтарады. Қайта іске қосу қауіпсіз."""
+    import httpx
+
+    from app.cloud.telegram import connect
+    from app.config import Settings
+
+    url = await modal.Function.from_name("orcify", "site").get_web_url.aio()
+    async with httpx.AsyncClient(timeout=20) as http:
+        status = (await connect(Settings(telegram_polling=False), http, url)).model_dump_json()
+    print(status)
+    return status
+
+
+@app.function(image=site_image, secrets=[telegram], cpu=0.125, memory=512, max_containers=1, scaledown_window=60, timeout=300)
 @modal.concurrent(max_inputs=20)
 @modal.asgi_app()
 def site():

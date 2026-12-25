@@ -47,6 +47,12 @@ class TgFile(_Tg):
     file_size: int | None = None
 
 
+class TgWebhookInfo(_Tg):
+    url: str = ""
+    pending_update_count: int = 0
+    last_error_message: str | None = None
+
+
 class TelegramStatus(BaseModel):
     configured: bool
     polling: bool

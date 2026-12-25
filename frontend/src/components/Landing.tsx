@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LIVE } from "../demo/live";
+import { LIVE, LIVE_BOT } from "../demo/live";
 import { DEMO, templatePreview } from "../demo/mode";
 import { LOGO, Arrow } from "./layout/Brand";
 import { pages } from "./layout/Sidebar";
@@ -63,7 +63,12 @@ const faq = DEMO
               ? "Бұл сайтта пост, жоспар және зертхана мәтініңіз Modal бұлтындағы видеокартаға жіберіледі, сонда Gemma 4 жауап жазады. Orcify оны өзінде сақтамайды, ал Modal 7 күнге дейін ұстап, өшіреді. Банк үзіндісі мен келісімшарт бұлтқа жіберілмейді, мұнда олардың тек дайын мысалы бар. Толық нұсқада модель кәсіпкердің өз компьютерінде жұмыс істейді."
               : "Бұл демо сайт жазғаныңызды ешқайда жібермейді: бәрі браузеріңізде қалады. ЖИ жауаптары Gemma 4 моделінен алдын ала жазып алынған. Толық нұсқада модель кәсіпкердің өз компьютерінде жұмыс істейді.",
           ]
-        : [q, a],
+        : LIVE_BOT && q === "Telegram арқылы тапсырма беруге бола ма?"
+          ? [
+              q,
+              `Иә. Telegram-да @${LIVE_BOT} ашып, пост немесе жоспар сұраңыз. Хабарламаңыз Telegram мен Modal серверлері арқылы өтеді, сондықтан жеке деректерді жазбаңыз. CSV файл мен келісімшарт тек толық нұсқада өңделеді.`,
+            ]
+          : [q, a],
     )
   : questions;
 const money = (n: number) => new Intl.NumberFormat("ru-RU").format(n) + " ₸";

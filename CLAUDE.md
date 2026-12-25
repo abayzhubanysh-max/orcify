@@ -85,6 +85,7 @@ UI терезелерге бөлінген: **Jira** (тек тапсырмал�
 * Шлюз `Legal` мен `Finance` домендерін орындамайды: банк үзіндісі бұлтқа жіберілмейді, шарт бұлтта жасалмайды. ЖСН/БСН, карта және шот нөмірі бар мәтінді браузер тоқтатады (`frontend/src/demo/live.ts`).
 * Әр сұраныс жеке тақта мен уақытша папкада орындалады, келушілер арасында ортақ күй болмайды.
 * Видеокарта уақыты `GpuBudget` арқылы шектеледі. Модельге жаңа жол қосылса, ол `MeteredTransport` арқылы өтуі міндетті.
+* Жария Telegram-бот (`app/cloud/telegram.py`) сол шлюзде webhook арқылы жұмыс істейді: әр хабарлама `X-Telegram-Bot-Api-Secret-Token` бойынша тексеріледі, файл, шарт сұрауы және жеке нөмірлер модельге жіберілмейді. Токенді иесі ғана `modal_service/connect_bot.py` терезесіне енгізеді; ол логқа, жауапқа және дискіге жазылмайды.
 
 ## 4. Жоба құрылымы
 
@@ -116,7 +117,7 @@ orcify/
 │   │   │   ├── manager.py           # MCPServerManager (тізілім, домендер бойынша сүзу, fallback)
 │   │   │   ├── jira_server.py       # In-process MCP orcify_jira
 │   │   │   └── posts_server.py      # In-process MCP awesome_posts
-│   │   ├── cloud/                   # Жария сайт шлюзі (gateway.py) және видеокарта шегі (budget.py)
+│   │   ├── cloud/                   # Жария сайт шлюзі (gateway.py), жария бот (telegram.py), видеокарта шегі (budget.py)
 │   │   ├── channels/
 │   │   │   └── telegram.py          # Telegram-бот @orcify_bot (long polling, автоматтандыру арнасы)
 │   │   └── schemas/                 # Қатаң Pydantic-модельдер
@@ -139,7 +140,7 @@ orcify/
 │   ├── templates/                   # docxtpl үшін заңды және кадр .docx үлгілері
 │   │   └── service_contract_kz.docx
 │   ├── scripts/                     # build_contract_template.py, benchmark.py (docs/ үшін өлшемдер)
-│   ├── modal_service/               # Modal: service.py (видеокарта + шлюз), measure.py (жылдамдық өлшемі)
+│   ├── modal_service/               # Modal: service.py (видеокарта + шлюз), connect_bot.py (жария бот), measure.py (жылдамдық өлшемі)
 │   ├── benchmarks/dataset.json      # Тәжірибелерге арналған синтетикалық жинақ
 │   └── tests/                       # Unit және интеграциялық тесттер (live-тесттер: ORCIFY_LIVE_TESTS=1)
 ├── frontend/                        # Клиенттік қолданба (React + Vite + TypeScript + TailwindCSS)

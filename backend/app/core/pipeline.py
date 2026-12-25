@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from typing import Final
+from typing import Final, Protocol
 from uuid import UUID
 
 from app.core.doc_engine import DocEngineError
@@ -89,6 +89,12 @@ class _Ctx:
     @property
     def label(self) -> str:
         return DOMAIN_LABEL[self.intent.domain]
+
+
+class TaskRunner(Protocol):
+    """Тапсырманы орындап, оқиғаларын беретін нәрсе: жергілікті пайплайн немесе бұлттағы шлюз."""
+
+    def run(self, task_id: UUID, request: TaskCreateRequest) -> AsyncIterator[ProgressEvent]: ...
 
 
 class TaskPipeline:

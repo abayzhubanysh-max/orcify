@@ -1,3 +1,4 @@
+import { LIVE_BOT } from "../demo/live";
 import { templatePreview } from "../demo/mode";
 import { useEffect, useState } from "react";
 import { dateTime, formatDate, formatMoney } from "../lib/format";
@@ -120,6 +121,25 @@ function Samal({ data: posts, failed, retry }: Overview<PostRecord[]>) {
 }
 
 /** Боттың нақты /board жауабы: сол тақта, сол бағандар. */
+/** Жария сайттағы бот: кез келген адамға ашық, сондықтан тақтасы мен жеке чаты жоқ. */
+function PublicBot() {
+  return (
+    <section className="desk-bot">
+      <h2>Telegram-бот</h2>
+      <p>Пост пен жоспарды Telegram-нан да сұрай аласыз.</p>
+      <div className="desk-chat">
+        <span>Жаңа кофехананың ашылуына пост жаса</span>
+        <div>Дайын сурет, жазба және хэштегтер осы чатқа келеді.</div>
+      </div>
+      <div className="desk-links">
+        <a href={"https://t.me/" + LIVE_BOT} target="_blank" rel="noreferrer">
+          @{LIVE_BOT} ашу
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function Bot({ bot, board }: { bot: TelegramStatus | null; board: JiraBoard | null }) {
   const linked = !!bot?.configured && bot.linked_chats > 0;
   const ready = linked && bot.auto_send;
@@ -306,7 +326,7 @@ export function Dashboard({ bot }: { bot: TelegramStatus | null }) {
       <div className="glass">
         <div className="desk-window">
           <Samal {...posts} />
-          <Bot bot={bot} board={board.data} />
+          {LIVE_BOT ? <PublicBot /> : <Bot bot={bot} board={board.data} />}
           <Finance {...reports} />
           <Contracts board={board.data} />
           <Tasks {...board} />

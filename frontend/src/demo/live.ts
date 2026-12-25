@@ -5,6 +5,8 @@ import { isProgressEvent, type ProgressEvent, type TaskCreateRequest } from "../
 /** `LIVE_URL=https://… npm run build:demo`. Бос болса, сайт тек жазылған мысалдармен жұмыс істейді. */
 export const LIVE_URL = import.meta.env.VITE_LIVE_URL ?? "";
 export const LIVE = LIVE_URL !== "";
+/** Жария боттың аты (@-сіз). Құрастырғанда беріледі: сайт күйін сұраса, шлюз босқа оянып тұрар еді. */
+export const LIVE_BOT = import.meta.env.VITE_LIVE_BOT ?? "";
 
 const READY = " Дайын мысалдар жұмыс істеп тұр.";
 const REASONS: Record<string, string> = {
