@@ -3,7 +3,9 @@ import { execSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 if (!existsSync("public-demo/demo/data.json")) throw new Error("Алдымен backend/scripts/record_demo.py іске қосыңыз");
-const env = { ...process.env, VITE_DEMO: "1" };
+// LIVE_URL=https://….modal.run — келушінің өз мәтініне видеокартадағы Gemma жауап береді (backend/modal_service).
+const live = process.env.LIVE_URL ? new URL(process.env.LIVE_URL).origin : "";
+const env = { ...process.env, VITE_DEMO: "1", VITE_LIVE_URL: live };
 execSync("npx tsc -b && npx vite build --outDir dist-demo --emptyOutDir", { stdio: "inherit", env });
 cpSync("public-demo", "dist-demo", { recursive: true });
 // Сайт қолданбайтын ауыр файлдар жарияланбайды.
@@ -35,7 +37,7 @@ writeFileSync(
             {
               key: "Content-Security-Policy",
               value:
-                "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+                "default-src 'self'; connect-src 'self'" + (live && " " + live) + "; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
             },
           ],
         },

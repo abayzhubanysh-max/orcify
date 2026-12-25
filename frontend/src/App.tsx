@@ -3,6 +3,7 @@ import { BoardView } from "./components/board/BoardView";
 import { useEffect, useState } from "react";
 import { Navigation, DeliveryLink, pages } from "./components/layout/Sidebar";
 import { Sky } from "./components/layout/Sky";
+import { LIVE } from "./demo/live";
 import { DEMO } from "./demo/mode";
 import { Home } from "./components/Home";
 import { api } from "./lib/api";
@@ -75,8 +76,18 @@ export default function App() {
         </header>
         {DEMO && (
           <p className="demo-bar">
-            <b>Демо нұсқа.</b> ЖИ жауаптары алдын ала жазылған, мысалдарды қолданыңыз. Бетті жаңартсаңыз, бәрі басынан
-            басталады.
+            {LIVE ? (
+              <>
+                <b>Өз мәтініңізді жазып көріңіз.</b> Пост, жоспар және зертхана сұрағына бұлттағы видеокартада Gemma 4
+                жауап береді, сондықтан адамдардың жеке деректерін жазбаңыз. Карта өшіп тұрса, алғашқы жауап 15 секундтай
+                күттіреді.
+              </>
+            ) : (
+              <>
+                <b>Демо нұсқа.</b> ЖИ жауаптары алдын ала жазылған, мысалдарды қолданыңыз. Бетті жаңартсаңыз, бәрі
+                басынан басталады.
+              </>
+            )}
           </p>
         )}
         <main>

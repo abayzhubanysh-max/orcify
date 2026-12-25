@@ -1,6 +1,7 @@
 /**
- * Жария сайттың «сервері»: браузердің өзінде жұмыс істейді, желіге ештеңе жібермейді.
- * ЖИ жауаптары — backend/scripts/record_demo.py жазған нағыз Gemma 4 нәтижелері, есептеулер осы жерде жүреді.
+ * Жария сайттың «сервері»: тақта, мұрағат және есептеулер браузердің өзінде жүреді.
+ * Мысалдардың жауаптары — backend/scripts/record_demo.py жазған нағыз Gemma 4 нәтижелері.
+ * Келушінің өз мәтініне видеокартадағы Gemma жауап береді (live.ts), егер ол қосылған болса.
  */
 import { ApiError, DemoLimit } from "../lib/errors";
 import type {
@@ -27,6 +28,7 @@ import type {
   TemplateInfo,
 } from "../types/api";
 import { analyze, calculate, createExperiment, plan, remember, simulate, type MonthFlow } from "./calc";
+import { askLive, isContract, LIVE, streamLive } from "./live";
 
 interface RecordedTask {
   request: { text: string; domain?: string; post_template?: string; file?: string; opening_balance?: number };
@@ -46,6 +48,10 @@ interface Recording {
 
 const LIMIT =
   "Бұл – демо нұсқа: ЖИ тек дайын мысалдарға жауап береді. Мысалдардың бірін таңдап, мәтінін өзгертпей жіберіңіз.";
+const LOCAL_ONLY = {
+  Legal: "Өз келісімшартыңыз тек толық нұсқада жасалады: шарт деректері бұлтқа жіберілмейді. Мұнда дайын мысалды қараңыз.",
+  Finance: "Өз банк үзіндіңіз тек толық нұсқада талданады: оның жолдары бұлтқа жіберілмейді. Мұнда дайын мысалды қараңыз.",
+};
 const NO_BOT = "Демо нұсқада Telegram-бот қосылмаған.";
 const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
 const now = () => new Date().toISOString();
@@ -58,7 +64,7 @@ let budgets: Budgets = { items: [] };
 let experiments: Experiment[] = [];
 const revisions = new Map<string, MemoryRevision[]>();
 let nextKey: number;
-const waiting = new Map<string, RecordedTask | null>();
+const waiting = new Map<string, { task: RecordedTask | null; body: TaskCreateRequest }>();
 let loading: Promise<void> | null = null;
 
 const resultOf = (task: RecordedTask): TaskResult | undefined => task.events.find((e) => e.data.result)?.data.result;
@@ -105,6 +111,14 @@ function find(body: TaskCreateRequest): RecordedTask | null {
 function answer(key: string): unknown {
   const found = recording.answers[key];
   if (found === undefined) throw new DemoLimit(LIMIT);
+  return found;
+}
+
+/** Мысал болса — жазылған жауап, болмаса видеокартадағы модель. */
+async function respond(key: string, pause: number, path: string, body: object): Promise<unknown> {
+  if (LIVE && !(key in recording.answers)) return askLive(path, body);
+  const found = answer(key);
+  await wait(pause);
   return found;
 }
 
@@ -157,7 +171,8 @@ async function route(method: string, path: string, body: unknown): Promise<unkno
 
   if (area === "tasks") {
     const task_id = crypto.randomUUID();
-    waiting.set("/api/tasks/" + task_id + "/events", find(body as TaskCreateRequest));
+    const request = body as TaskCreateRequest;
+    waiting.set("/api/tasks/" + task_id + "/events", { task: find(request), body: request });
     return { task_id, events_url: "/api/tasks/" + task_id + "/events" };
   }
 
@@ -207,9 +222,10 @@ async function route(method: string, path: string, body: unknown): Promise<unkno
       const { baseline } = report(id);
       if (!baseline) throw new ApiError(409, null);
       if (parts[4] === "calculate") return calculate(baseline, (body as { changes: ScenarioChange[] }).changes);
-      if (id !== recording.seed.year) throw new DemoLimit(LIMIT);
-      await wait(1400);
-      return answer("scenario|" + (body as { question: string }).question);
+      const { question } = body as { question: string };
+      if (id === recording.seed.year) return respond("scenario|" + question, 1400, "scenario", { question, baseline });
+      if (!LIVE) throw new DemoLimit(LIMIT);
+      return askLive("scenario", { question, baseline });
     }
     case "POST legal/contracts":
       throw new DemoLimit(
@@ -231,8 +247,8 @@ async function route(method: string, path: string, body: unknown): Promise<unkno
     case "POST lab/experiments": {
       if (id === "plan") return plan(body as PlanRequest);
       if (id === "draft") {
-        await wait(1200);
-        return answer("draft|" + (body as { question: string }).question);
+        const { question } = body as { question: string };
+        return respond("draft|" + question, 1200, "draft", { question });
       }
       const created = createExperiment(body as ExperimentCreate);
       experiments = [created, ...experiments];
@@ -252,15 +268,13 @@ async function route(method: string, path: string, body: unknown): Promise<unkno
       return undefined;
     case "POST lab/customers": {
       const { offer, batch } = body as { offer: string; batch: number };
-      const people = answer("customers|" + batch + "|" + offer);
-      await wait(900);
-      return people;
+      return respond("customers|" + batch + "|" + offer, 900, "customers", { offer, batch });
     }
     case "POST lab/council": {
-      const { question, role } = body as { question: string; role: CouncilRole };
-      const said = answer(id === "verdict" ? "verdict|" + question : "opinion|" + role + "|" + question);
-      await wait(1500);
-      return said;
+      const { question, role, report_id } = body as { question: string; role: CouncilRole; report_id?: string | null };
+      if (id === "verdict") return respond("verdict|" + question, 1500, "council/verdict", body as object);
+      const baseline = reports.find((r) => r.file.report_id === report_id)?.baseline ?? null;
+      return respond("opinion|" + role + "|" + question, 1500, "council", { ...(body as object), baseline });
     }
   }
   throw new ApiError(404, null);
@@ -287,7 +301,12 @@ function finish(task: RecordedTask) {
   for (const issue of [...task.board.issues].reverse()) if (touched.has(issue.key)) put({ ...issue, updated_at: now() });
 }
 
-/** EventSource орнына: жазылған оқиғаларды жеделдетіп қайта ойнатады. */
+/** Видеокартада жасалған нәтиже де галереяға түседі. */
+function keep(result: TaskResult | undefined) {
+  if (result?.smm) posts = [{ post: result.smm.post, content: result.smm.content, issue_key: result.issue_key ?? null }, ...posts];
+}
+
+/** EventSource орнына: жазылған оқиғаларды жеделдетіп қайта ойнатады немесе видеокартаның ағынын береді. */
 export class DemoStream {
   onopen: (() => void) | null = null;
   onerror: (() => void) | null = null;
@@ -306,16 +325,40 @@ export class DemoStream {
   private emit(event: ProgressEvent) {
     this.listener?.(new MessageEvent("progress", { data: JSON.stringify(event) }));
   }
+  private fail(message: string) {
+    this.emit({ status: "failed", progress: 100, error: { code: "demo", message } });
+  }
+  private async live(body: TaskCreateRequest | undefined) {
+    if (body?.attachment || body?.domain === "Finance") return this.fail(LOCAL_ONLY.Finance);
+    if (body?.domain === "Legal" || (body && !body.domain && isContract(body.text))) return this.fail(LOCAL_ONLY.Legal);
+    if (!LIVE || !body) return this.fail(LIMIT);
+    try {
+      for await (const event of streamLive(body, nextKey - 1)) {
+        if (event.issue) {
+          put(event.issue);
+          nextKey = Math.max(nextKey, Number(event.issue.key.split("-")[1]) + 1);
+        }
+        if (event.status === "completed") keep(event.result);
+        if (this.closed) return;
+        this.emit(event);
+        if (event.status === "completed" || event.status === "failed") return;
+      }
+      this.fail("Байланыс үзілді. Тапсырманы қайта жіберіңіз.");
+    } catch (error) {
+      this.fail(error instanceof DemoLimit ? error.message : "Байланыс үзілді. Тапсырманы қайта жіберіңіз.");
+    }
+  }
   private async play(url: string) {
     await wait(250);
     if (this.closed) return;
     this.onopen?.();
-    const task = waiting.get(url);
+    const job = waiting.get(url);
     waiting.delete(url);
-    if (!task) {
-      this.emit({ status: "failed", progress: 100, error: { code: "demo", message: LIMIT } });
+    if (!job?.task) {
+      await this.live(job?.body);
       return;
     }
+    const { task } = job;
     for (const { data } of task.events) {
       if (data.status === "completed") finish(task);
       const issue = data.issue && { ...data.issue, updated_at: now() };

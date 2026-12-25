@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { LIVE } from "../demo/live";
 import { DEMO } from "../demo/mode";
 import { api } from "../lib/api";
 import type { HealthResponse } from "../types/api";
@@ -48,11 +49,14 @@ export function PrivacyBadge() {
 
   if (DEMO)
     return (
-      <div className="model-block" title="Есептеулер браузеріңізде жүреді">
+      <div
+        className="model-block"
+        title={LIVE ? "Мәтініңіз Modal бұлтында өңделеді, есептеулер браузеріңізде жүреді" : "Есептеулер браузеріңізде жүреді"}
+      >
         <b>Gemma 4 E4B</b>
         <span>
           <i className="bg-local" />
-          Жазылған жауаптар
+          {LIVE ? "Бұлттағы видеокарта" : "Жазылған жауаптар"}
         </span>
       </div>
     );
